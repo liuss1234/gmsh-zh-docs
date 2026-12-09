@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gmsh 案例教程（中文版）t1–t21</title>
+<style>
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2329; --muted:#5f6672;
+  --line:#e3e6eb; --brand:#1d6fb8; --brand-soft:#e8f2fb;
+  --code-bg:#f2f4f7; --accent:#0f8a6a; --warn:#b45309;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+.layout{display:flex;min-height:100vh}
+aside{width:280px;flex:0 0 280px;background:var(--panel);
+  border-right:1px solid var(--line);position:sticky;top:0;height:100vh;
+  overflow-y:auto;padding:22px 14px 40px;}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px;padding:0 8px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:4px}
+nav{margin-top:16px;font-size:13px}
+nav a{display:block;padding:5px 10px;border-radius:6px;color:#3c424b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav a.sub{padding-left:22px;font-size:12.5px;color:var(--muted)}
+nav a:hover{background:var(--brand-soft);text-decoration:none}
+main{flex:1;min-width:0;padding:36px 46px 90px;max-width:1040px}
+h1{font-size:29px;margin:0 0 6px;letter-spacing:.5px}
+.lead{color:var(--muted);margin:0 0 26px}
+h2{font-size:20px;margin:44px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line);scroll-margin-top:16px}
+h3{font-size:15.5px;margin:22px 0 8px;color:#2a3038}
+h4{font-size:14px;margin:16px 0 6px;color:#333a44}
+p{margin:9px 0}
+ul,ol{margin:8px 0 8px 22px;padding:0}
+li{margin:4px 0}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:13px;
+  font-family:Consolas,"Cascadia Mono",monospace}
+pre{background:#24303c;color:#e6edf3;padding:14px 16px;border-radius:8px;
+  overflow-x:auto;font:12.8px/1.62 Consolas,"Cascadia Mono",monospace;tab-size:2}
+pre code{background:none;color:inherit;padding:0;white-space:pre}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.6px;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f0f3f6;font-weight:600}
+tbody tr:nth-child(even){background:#fafbfc}
+.note{border-left:4px solid var(--brand);background:var(--brand-soft);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px}
+.tip{border-left:4px solid var(--accent);background:#eaf7f2;padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px}
+.warn{border-left:4px solid var(--warn);background:#fdf3e5;padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px}
+kbd{background:#fff;border:1px solid #c7ccd4;border-bottom-width:2px;border-radius:4px;
+  padding:0 6px;font:12.5px Consolas,monospace;color:#333}
+.badge{display:inline-block;background:var(--brand);color:#fff;border-radius:6px;
+  padding:1px 9px;font-size:13px;margin-right:8px;vertical-align:2px;font-family:Consolas,monospace}
+.badge.occ{background:#7c3aed}
+.cover{border:1px solid var(--line);background:linear-gradient(135deg,#ffffff,#eef5fc);
+  border-radius:12px;padding:24px 26px;margin-bottom:24px}
+.cover h1{margin-bottom:10px}
+.cover p{margin:6px 0;color:#3c424b;font-size:14px}
+.obj{background:#f4f7fb;border:1px dashed #b9cfe6;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}
+.obj b{color:var(--brand)}
+.lesson{scroll-margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px;color:var(--brand)}
+.card p{margin:0;font-size:13.4px;color:var(--muted)}
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0}
+.tocgrid a{display:block;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;font-size:13.4px}
+.tocgrid a:hover{border-color:var(--brand);background:var(--brand-soft);text-decoration:none}
+.tocgrid a b{color:var(--brand);font-family:Consolas,monospace}
+.tocgrid a span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media print{
+  aside{display:none} main{max-width:none;padding:0} body{background:#fff}
+  pre{background:#f3f4f6;color:#111} h2{page-break-after:avoid}
+  table,.card,.note,.tip,.warn,.obj{page-break-inside:avoid}
+  .lesson{page-break-before:auto}
+}
+@media (max-width:900px){aside{display:none} main{padding:22px 16px 60px} .grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">Gmsh 案例教程·中文版
+    <small>官方教程 t1–t21 逐课精讲 + x1–x7 附录</small>
+  </div>
+  <nav>
+    <a href="#intro">使用说明</a>
+    <a href="#map">课程总览</a>
+    <a href="#t1"><b>t1</b> 几何基础与物理组</a>
+    <a href="#t2"><b>t2</b> 变换/拉伸/体</a>
+    <a href="#t3"><b>t3</b> 拉伸网格/ONELAB/选项</a>
+    <a href="#t4"><b>t4</b> 带孔面/注释/颜色</a>
+    <a href="#t5"><b>t5</b> 宏/循环/体孔洞</a>
+    <a href="#t6"><b>t6</b> 超限网格/删除实体</a>
+    <a href="#t7"><b>t7</b> 背景网格</a>
+    <a href="#t8"><b>t8</b> 后处理/导出/动画</a>
+    <a href="#t9"><b>t9</b> 插件</a>
+    <a href="#t10"><b>t10</b> 网格尺寸场</a>
+    <a href="#t11"><b>t11</b> 非结构四边形网格</a>
+    <a href="#t12"><b>t12</b> Compound 跨面网格</a>
+    <a href="#t13"><b>t13</b> STL 重网格</a>
+    <a href="#t14"><b>t14</b> 同调/上同调</a>
+    <a href="#t15"><b>t15</b> 嵌入点线面</a>
+    <a href="#t16"><b>t16</b> CSG/OpenCASCADE</a>
+    <a href="#t17"><b>t17</b> 各向异性背景网格</a>
+    <a href="#t18"><b>t18</b> 周期网格</a>
+    <a href="#t19"><b>t19</b> 放样/倒角/管道</a>
+    <a href="#t20"><b>t20</b> STEP 导入/剖分</a>
+    <a href="#t21"><b>t21</b> 网格分区</a>
+    <a href="#x">附录：扩展教程 x1–x7</a>
+    <a href="#cheat">命令速查</a>
+  </nav>
+</aside>
+
+<main>
+<div class="cover">
+  <h1>Gmsh 案例教程（中文版）</h1>
+  <p>适用版本：Gmsh 5.0.0-git（中文界面汉化版）</p>
+  <p>内容依据：官方教程源码 <code>tutorials/t1.geo – t21.geo</code> 与官方手册 <code>doc/texinfo/gmsh.texi</code></p>
+  <p>排版约定：脚本命令、选项路径、API 名称保持英文（与官方文档一致，保证可直接运行）；说明文字为中文。带 <span class="badge occ">OCC</span> 标记的课程基于 OpenCASCADE 几何内核。</p>
+</div>
+
+<h2 id="intro">使用说明</h2>
+<p>本教程把官方 21 个基础教程（t1–t21）整理为「一课一页」的中文精讲，每课包含六部分：</p>
+<ul>
+  <li><b>本节目标</b>：这一课要解决的问题。</li>
+  <li><b>关键概念</b>：必须理解的 GEO 语法与几何/网格概念。</li>
+  <li><b>完整脚本</b>：可直接保存为 <code>.geo</code> 运行，关键行附中文注释。</li>
+  <li><b>界面操作步骤</b>：对应汉化后的菜单名（几何 / 网格 / 后处理 / 工具）。</li>
+  <li><b>预期结果</b>：正确执行后应看到的图形与统计信息。</li>
+  <li><b>常见问题</b>：易错点与排查方法。</li>
+</ul>
+<div class="note">运行方式三种：① 在 Gmsh 中 <kbd>文件 → 打开</kbd> 选择 .geo 文件；② 命令行 <code>gmsh t1.geo -2</code> 直接生成二维网格；③ 在脚本末尾写 <code>Mesh 2; Save "out.msh";</code> 解析即自动网格化并保存。</div>
+
+<h2 id="map">课程总览</h2>
+<div class="tocgrid">
+  <a href="#t1"><b>t1</b> 几何基础、基本实体、物理组<span>Point / Line / Curve Loop / Plane Surface</span></a>
+  <a href="#t2"><b>t2</b> 变换、拉伸几何、体<span>Translate / Rotate / Extrude / Volume</span></a>
+  <a href="#t3"><b>t3</b> 拉伸网格、ONELAB 参数、选项<span>Layers / Recombine / DefineConstant</span></a>
+  <a href="#t4"><b>t4</b> 内置函数、带孔面、注释、实体颜色<span>Circle / 双环面 / View T2 T3</span></a>
+  <a href="#t5"><b>t5</b> 网格尺寸、宏、循环、体孔洞<span>Macro / For / newp / Surface Loop</span></a>
+  <a href="#t6"><b>t6</b> 超限网格、删除实体<span>Transfinite Curve/Surface / Delete</span></a>
+  <a href="#t7"><b>t7</b> 背景网格<span>Merge pos / Background Mesh View</span></a>
+  <a href="#t8"><b>t8</b> 后处理、图片导出、动画<span>View 选项 / Print / 帧动画</span></a>
+  <a href="#t9"><b>t9</b> 插件<span>Isosurface / CutPlane / Annotate</span></a>
+  <a href="#t10"><b>t10</b> 网格尺寸场<span>Distance / Threshold / MathEval / Box</span></a>
+  <a href="#t11"><b>t11</b> 非结构四边形网格<span>Recombine / Blossom / full-quad</span></a>
+  <a href="#t12"><b>t12</b> Compound 跨面网格<span>Compound Curve/Surface</span></a>
+  <a href="#t13"><b>t13</b> STL 重网格<span>ClassifySurfaces / CreateGeometry</span></a>
+  <a href="#t14"><b>t14</b> 同调/上同调计算<span>Homology / Cohomology / 薄厚切割</span></a>
+  <a href="#t15"><b>t15</b> 嵌入点、线、面<span>Point/Curve/Surface In ...</span></a>
+  <a href="#t16"><b>t16</b> CSG、OpenCASCADE 内核<span>Box/BooleanDifference/BooleanFragments</span></a>
+  <a href="#t17"><b>t17</b> 各向异性背景网格<span>Metric 张量 / bamg</span></a>
+  <a href="#t18"><b>t18</b> 周期网格<span>Periodic Surface</span></a>
+  <a href="#t19"><b>t19</b> 放样、倒角、管道<span>ThruSections / Fillet / 沿路径拉伸</span></a>
+  <a href="#t20"><b>t20</b> STEP 导入与几何剖分<span>ShapeFromFile / BooleanFragments</span></a>
+  <a href="#t21"><b>t21</b> 网格分区<span>PartitionMesh / SimplePartition</span></a>
+</div>
+
+<!--LESSONS-->
+<section class="lesson" id="t1">
+<h2><span class="badge">t1</span>几何基础：基本实体与物理组</h2>
+<div class="obj"><b>本节目标：</b>用最基础的点、线、曲线环、平面和物理组，建立一个矩形面，并完成二维网格化与保存。这是所有后续课程的地基。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>赋值（affectation）</b>：<code>lc = 1e-2;</code> 定义变量，可在后续表达式中使用。</li>
+  <li><b>基本实体（elementary entity）</b>：按维度分为 点(0D)、曲线(1D)、曲面(2D)、体(3D)。每个实体由<b>标签</b>（严格正整数）唯一标识；<b>标签按维度各自唯一</b>，所以点 1、线 1、面 1 可以同时存在。</li>
+  <li><b>点</b>：<code>Point(tag) = {x, y, z, lc};</code>，其中 <code>lc</code> 是该点附近的目标网格尺寸。网格尺寸会在几何中插值分布。</li>
+  <li><b>曲线环（Curve Loop）</b>：一组首尾相连的曲线，每根曲线带符号表示方向（沿环行进方向为 +，反向为 −）。内置内核要求符号一致但顺序任意；OpenCASCADE 内核不需要符号。</li>
+  <li><b>物理组（Physical Group）</b>：把几何实体归为有意义的组（域/边界/材料等）。一旦定义了物理组，默认只导出属于某个物理组的网格单元。</li>
+</ul>
+
+<h3>完整脚本（t1.geo，含中文注释）</h3>
+<pre><code>// 统一的目标网格尺寸
+lc = 1e-2;
+
+// 点：标签 = {x, y, z, 目标尺寸}
+Point(1) = {0, 0, 0, lc};
+Point(2) = {.1, 0, 0, lc};
+Point(3) = {.1, .3, 0, lc};
+Point(4) = {0, .3, 0, lc};
+
+// 直线：由两个端点标签定义
+Line(1) = {1, 2};
+Line(2) = {3, 2};
+Line(3) = {3, 4};
+Line(4) = {4, 1};
+
+// 曲线环：曲线 2 的走向是 3→2，而环按 2→3 走，因此写 -2
+Curve Loop(1) = {4, 1, -2, 3};
+
+// 平面面：由曲线环围成（无孔时只有一个环）
+Plane Surface(1) = {1};
+
+// 物理组：标签按维度唯一；名称可写可不写
+Physical Curve(5) = {1, 2, 4};          // 左边、下边、右边合成一组
+Physical Surface("My surface") = {1};   // 自动分配标签，名称为 "My surface"
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li><kbd>文件 → 打开</kbd>，选择 <code>t1.geo</code>，视图显示一个矩形面。</li>
+  <li>切换到 <b>网格</b> 模块，选择 <kbd>网格 → 2D</kbd>，生成三角形网格。</li>
+  <li><kbd>文件 → 保存网格</kbd>（默认 MSH 格式）；或用 <kbd>文件 → 导出</kbd> 选择其它格式（如 UNV、STL）。</li>
+  <li>需要查看物理组时，<kbd>视图 → 可见性</kbd> 或 <kbd>工具 → 选项 → 几何</kbd> 中可显示实体编号。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>一个 0.1 × 0.3 的矩形面被划分为约几十个三角形单元，控制台/统计显示节点数与单元数。右侧、下边、左边被归为物理曲线组 5，内部面为物理面 "My surface"。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>曲线环报错 "wrong orientation"</b>：检查环中每根曲线符号，必须首尾相接；或改用 OpenCASCADE 内核（<code>SetFactory("OpenCASCADE");</code>）。</li>
+  <li><b>导出的网格为空</b>：定义了物理组却没有任何单元属于它，或需要 <code>Mesh.SaveAll=1;</code> 强制保存全部。</li>
+  <li><b>尺寸太大/太小</b>：调整 <code>lc</code>；也可用 <code>-clscale</code> 命令行缩放所有尺寸。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t2">
+<h2><span class="badge">t2</span>变换、拉伸几何与体</h2>
+<div class="obj"><b>本节目标：</b>学会用 <code>Include</code> 复用 t1，使用平移/旋转/复制变换，用 <code>Extrude</code> 由面拉伸成体，并理解体的构造（曲面环 Surface Loop）。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Include "t1.geo";</b>：等价于把该文件内容原样粘贴进来。</li>
+  <li><b>Transform 变换</b>：<code>Translate {dx,dy,dz} { 实体; }</code>、<code>Rotate {{轴向量},{轴点},角度} { 实体; }</code>。作用于原实体（原地修改）或 <code>Duplicata{...}</code>（复制）。</li>
+  <li><b>返回值列表</b>：变换命令返回新建实体的标签列表，如 <code>my_new_surfs[] = Translate {...} { Duplicata{...}; };</code>，用 <code>my_new_surfs[0]</code> 取第 1 个。</li>
+  <li><b>列表</b>：<code>mylist[] = {1,2,3};</code>，索引从 0 开始；<code>#mylist[]</code> 取长度；圆括号 `()` 也可替代方括号。</li>
+  <li><b>体</b>：由 <b>Surface Loop（曲面环，即封闭壳）</b> 围成；有孔时用多个曲面环，第一个是外表面，其余是孔壁。</li>
+  <li><b>Extrude</b>：<code>Extrude {dx,dy,dz} { Surface{...}; }</code> 自动生成新体及所需的点线面。</li>
+  <li><b>MeshSize</b>：<code>MeshSize {点列表} = 尺寸;</code> 手动指定点尺寸。</li>
+</ul>
+
+<h3>完整脚本（t2.geo，精简注释）</h3>
+<pre><code>Include "t1.geo";                 // 复用 t1 的矩形面
+
+Point(5) = {0, .4, 0, lc};
+Line(5) = {4, 5};
+
+Translate {-0.02, 0, 0} { Point{5}; }                 // 点5左移0.02
+Rotate {{0,0,1}, {0,0.3,0}, -Pi/4} { Point{5}; }       // 绕z轴旋转-45°
+
+Translate {0, 0.05, 0} { Duplicata{ Point{3}; } }      // 复制点3（得到点6）
+
+Line(7) = {3, 6};
+Line(8) = {6, 5};
+Curve Loop(10) = {5,-8,-7,3};
+Plane Surface(11) = {10};
+
+// 复制面1和面11并右移，返回新面标签列表
+my_new_surfs[] = Translate {0.12, 0, 0} { Duplicata{ Surface{1, 11}; } };
+Printf("New surfaces '%g' and '%g'", my_new_surfs[0], my_new_surfs[1]);
+
+// 手工构造一个立方体（多组点线面 → 曲面环 → 体）
+Point(100) = {0., 0.3, 0.12, lc};  Point(101) = {0.1, 0.3, 0.12, lc};
+Point(102) = {0.1, 0.35, 0.12, lc};
+xyz[] = Point{5};                    // 取点5坐标
+Point(103) = {xyz[0], xyz[1], 0.12, lc};
+
+Line(110) = {4, 100};   Line(111) = {3, 101};
+Line(112) = {6, 102};   Line(113) = {5, 103};
+Line(114) = {103, 100}; Line(115) = {100, 101};
+Line(116) = {101, 102}; Line(117) = {102, 103};
+
+Curve Loop(118) = {115, -111, 3, 110};  Plane Surface(119) = {118};
+Curve Loop(120) = {111, 116, -112, -7}; Plane Surface(121) = {120};
+Curve Loop(122) = {112, 117, -113, -8}; Plane Surface(123) = {122};
+Curve Loop(124) = {114, -110, 5, 113};  Plane Surface(125) = {124};
+Curve Loop(126) = {115, 116, 117, 114}; Plane Surface(127) = {126};
+
+Surface Loop(128) = {127, 119, 121, 123, 125, 11};
+Volume(129) = {128};
+
+// 直接用 Extrude 由面 11 拉伸出体（自动建点线面）
+Extrude {0, 0, 0.12} { Surface{my_new_surfs[1]}; }
+
+MeshSize {103, 105, 109, 102, 28, 24, 6, 5} = lc * 3;
+
+Physical Volume("The volume", 1) = {129,130};
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t2.geo</code>，视图出现若干平面与两个立方体状的体。</li>
+  <li><kbd>网格 → 3D</kbd> 生成四面体网格。</li>
+  <li><kbd>工具 → 消息控制台</kbd> 可看到 <code>Printf</code> 输出的两个新面标签。</li>
+  <li><kbd>文件 → 导出</kbd> 选 "Gmsh Unrolled GEO" 可获得展开后的平面几何（所有实体显式列出）。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>看到 t1 的矩形以及被复制/旋转出的几何；两个立方体被四面体网格填充。消息控制台显示新面编号。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>变换没生效</b>：对原实体操作会原地改变；得到新实体需用 <code>Duplicata{...}</code>。</li>
+  <li><b>找不到新实体标签</b>：不要硬编码，改用命令返回值列表。</li>
+  <li><b>体无法生成</b>：曲面环的面必须首尾相接且封闭。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t3">
+<h2><span class="badge">t3</span>拉伸网格、ONELAB 参数与选项</h2>
+<div class="obj"><b>本节目标：</b>在拉伸几何的同时拉伸二维网格（Layers 分层），用旋转拉伸与 <code>Recombine</code> 得到棱柱单元；用 <code>DefineConstant</code> 定义可在界面修改的 ONELAB 参数；直接在脚本里改显示选项。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Extrude + Layers</b>：<code>Layers{ {8,2}, {0.5,1} }</code> 表示两层，第一层 8 个细分、第二层 2 个细分，沿长度比例各为 0.5、1。</li>
+  <li><b>旋转拉伸</b>：<code>Extrude { {轴方向}, {轴点}, 角度 } { Surface{...}; Layers{7}; Recombine; }</code>。<code>Recombine</code> 把四面体/三棱柱合并成六面体/棱柱。</li>
+  <li><b>内置内核限制</b>：旋转角度须 &lt; π，整圈需多次旋转；OpenCASCADE 内核无此限制。</li>
+  <li><b>ONELAB 参数</b>：<code>DefineConstant[ angle = {90, Min 0, Max 120, Step 1, Name "Parameters/Twisting angle"} ];</code> 可在界面拖动修改；命令行 <code>-setnumber angle 30</code> 可冻结为固定值。</li>
+  <li><b>Extrude 返回值</b>：<code>out[]</code> 中 <code>out[0]</code> 为顶面、<code>out[1]</code> 为新体、后续为侧面标签。</li>
+  <li><b>选项即变量</b>：<code>Geometry.PointNumbers=1;</code>、<code>Geometry.Color.Points = Orange;</code>，颜色可用名称或 RGB 元组。</li>
+</ul>
+
+<h3>完整脚本（t3.geo，精简注释）</h3>
+<pre><code>Include "t1.geo";
+
+h = 0.1;
+
+// 拉伸并拉伸网格：两层，分别 8 与 2 个细分
+Extrude {0,0,h} {
+  Surface{1}; Layers{ {8,2}, {0.5,1} };
+}
+
+// 旋转拉伸成棱柱（1 层，7 个细分），并合并单元
+Extrude { {0,1,0} , {-0.1,0,0.1} , -Pi/2 } {
+  Surface{28}; Layers{7}; Recombine;
+}
+
+// 定义可在界面修改的扭转角参数
+DefineConstant[ angle = {90, Min 0, Max 120, Step 1,
+                         Name "Parameters/Twisting angle"} ];
+
+// 平移+旋转组合形成"扭转"拉伸，并取回体标签
+out[] = Extrude { {-2*h,0,0}, {1,0,0} , {0,0.15,0.25} , angle * Pi / 180 } {
+  Surface{50}; Layers{10}; Recombine;
+};
+
+Physical Volume(101) = {1, 2, out[1]};
+
+// 直接改显示选项
+Geometry.PointNumbers = 1;
+Geometry.Color.Points = Orange;
+General.Color.Text = Blue;
+Mesh.Color.Points = {255, 0, 0};
+
+// 选项可做右值：把面颜色设为与点相同
+Geometry.Color.Surfaces = Geometry.Color.Points;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t3.geo</code>，出现拉伸体/扭转体。</li>
+  <li>打开 <kbd>工具 → ONELAB</kbd>（或参数面板），找到 <code>Parameters/Twisting angle</code>，拖动改变角度后重新网格化，几何会随参数变化。</li>
+  <li><kbd>网格 → 3D</kbd> 生成网格，可勾选 <kbd>工具 → 选项 → 网格 → 单元 → 重组</kbd> 观察棱柱/六面体。</li>
+  <li><kbd>帮助 → 当前选项与工作区</kbd> 可查看全部选项值；<kbd>文件 → 导出 → Gmsh 选项</kbd> 保存选项。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>拉伸体带有分层网格，旋转部分为棱柱；修改 ONELAB 角度时几何随之扭转；点编号、颜色按脚本设置显示。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>Recombine 后仍有四面体</b>：边界处可能残留少量；属正常现象。</li>
+  <li><b>界面看不到 ONELAB 参数</b>：检查参数名是否以 <code>Parameters/</code> 开头，并确认参数面板已展开。</li>
+  <li><b>旋转超过 π 失败</b>：内置内核限制，改用 <code>SetFactory("OpenCASCADE");</code> 或分多次旋转。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t4">
+<h2><span class="badge">t4</span>内置函数、带孔面、注释与实体颜色</h2>
+<div class="obj"><b>本节目标：</b>用数学函数计算点坐标，构建一个带圆孔的实在面（外环 + 内环）与一个独立圆环面；用后处理视图添加文字/图片注释；给实体上色。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>内置数学函数</b>：<code>Sqrt</code>、<code>Hypot(a,b)=Sqrt(a²+b²)</code>、<code>Cos</code>、<code>Sin</code> 等（首字母大写）。</li>
+  <li><b>圆/圆弧</b>：<code>Circle(tag) = {起点, 圆心, 终点};</code>，内置内核要求圆弧小于 π。</li>
+  <li><b>带孔面</b>：有 N 个孔的面由 N+1 个曲线环定义，<b>第一个是外边界</b>，其余为孔边界：<code>Plane Surface(24) = {23, 21};</code>。</li>
+  <li><b>注释视图</b>：<code>View "comments" { T2(...){...}; T3(...){...}; };</code>。T2 为窗口坐标文字，T3 为模型坐标文字；<code>StrCat</code> 拼接字符串，<code>Today</code> 为日期。</li>
+  <li><b>图片注释</b>：字符串以 <code>file://</code> 开头，后接图片路径，<code>@宽x高</code> 控制尺寸，<code>#</code> 表示 billboard（始终面向相机）。</li>
+  <li><b>上色</b>：<code>Color Grey50{ Surface{22}; }</code>、<code>Color Red{ Curve{1:14}; }</code>（<code>1:14</code> 为标签区间）。</li>
+  <li><b>双击命令</b>：<code>Geometry.DoubleClickedCurveCommand = "Printf(...);";</code></li>
+</ul>
+
+<h3>完整脚本（t4.geo，精简注释）</h3>
+<pre><code>cm = 1e-02;
+e1 = 4.5*cm; e2 = 6*cm/2; e3 = 5*cm/2;
+h1 = 5*cm; h2 = 10*cm; h3 = 5*cm; h4 = 2*cm; h5 = 4.5*cm;
+R1 = 1*cm; R2 = 1.5*cm; r = 1*cm;
+Lc1 = 0.01; Lc2 = 0.003;
+
+// 用三角函数求出圆与外轮廓相切的角度
+ccos = (-h5*R1 + e2 * Sqrt(Hypot(h5, e2)^2 - R1^2)) / (h5^2 + e2^2);
+ssin = Sqrt(1 - ccos^2);
+
+Point(1) = {-e1-e2, 0, 0, Lc1}; Point(2) = {-e1-e2, h1, 0, Lc1};
+Point(3) = {-e3-r, h1, 0, Lc2}; Point(4) = {-e3-r, h1+r, 0, Lc2};
+Point(5) = {-e3, h1+r, 0, Lc2}; Point(6) = {-e3, h1+h2, 0, Lc1};
+Point(7) = { e3, h1+h2, 0, Lc1}; Point(8) = { e3, h1+r, 0, Lc2};
+Point(9) = { e3+r, h1+r, 0, Lc2}; Point(10)= { e3+r, h1, 0, Lc2};
+Point(11)= { e1+e2, h1, 0, Lc1}; Point(12)= { e1+e2, 0, 0, Lc1};
+Point(13)= { e2, 0, 0, Lc1};
+Point(14)= { R1*ssin, h5+R1*ccos, 0, Lc2};
+Point(15)= { 0, h5, 0, Lc2};
+Point(16)= {-R1*ssin, h5+R1*ccos, 0, Lc2};
+Point(17)= {-e2, 0.0, 0, Lc1};
+
+Point(18)= {-R2, h1+h3, 0, Lc2}; Point(19)= {-R2, h1+h3+h4, 0, Lc2};
+Point(20)= { 0, h1+h3+h4, 0, Lc2}; Point(21)= { R2, h1+h3+h4, 0, Lc2};
+Point(22)= { R2, h1+h3, 0, Lc2}; Point(23)= { 0, h1+h3, 0, Lc2};
+Point(24)= { 0, h1+h3+h4+R2, 0, Lc2}; Point(25)= { 0, h1+h3-R2, 0, Lc2};
+
+Line(1) = {1, 17}; Line(2) = {17, 16};
+Circle(3) = {14,15,16};                 // 上方圆弧
+Line(4) = {14, 13}; Line(5) = {13, 12}; Line(6) = {12, 11};
+Line(7) = {11, 10}; Circle(8) = {8, 9, 10}; Line(9) = {8, 7};
+Line(10) = {7, 6}; Line(11) = {6, 5}; Circle(12) = {3, 4, 5};
+Line(13) = {3, 2}; Line(14) = {2, 1}; Line(15) = {18, 19};
+Circle(16) = {21, 20, 24}; Circle(17) = {24, 20, 19};
+Circle(18) = {18, 23, 25}; Circle(19) = {25, 23, 22};
+Line(20) = {21,22};
+
+Curve Loop(21) = {17, -15, 18, 19, -20, 16};  // 独立圆环内界面
+Plane Surface(22) = {21};
+
+Curve Loop(23) = {11, -12, 13, 14, 1, 2, -3, 4, 5, 6, 7, -8, 9, 10}; // 外轮廓
+Plane Surface(24) = {23, 21};            // 外环 + 内孔环 = 带孔面
+
+// 后处理视图加注释
+View "comments" {
+  T2(10, -10, 0){ StrCat("Created on ", Today, " with Gmsh") };
+  T3(0, 0.11, 0, TextAttributes("Align","Center","Font","Helvetica")){ "Hole" };
+  T3(0, 0.09, 0, TextAttributes("Align","Center")){ "file://t4_image.png@0.01x0" };
+  T2(350, -7, 0){ "file://t4_image.png@20x0" };
+};
+
+// 双击命令
+View[0].DoubleClickedCommand = "Printf('View[0] has been double-clicked!');";
+Geometry.DoubleClickedCurveCommand = "Printf('Curve %g has been double-clicked!', Geometry.DoubleClickedEntityTag);";
+
+// 上色
+Color Grey50{ Surface{22}; }
+Color Purple{ Surface{24}; }
+Color Red{ Curve{1:14}; }
+Color Yellow{ Curve{15:20}; }
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t4.geo</code>，看到带圆孔的大面板与独立的圆环。</li>
+  <li><kbd>网格 → 2D</kbd> 网格化；孔边界会被正确保留。</li>
+  <li>缩放视图可见左下角文字注释；若存在 <code>t4_image.png</code> 会显示图片。</li>
+  <li>双击某根曲线，消息控制台输出其编号。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>一个带圆孔的薄板面（紫色）、一个圆环面（灰色）；部分曲线红色/黄色；视图中出现日期文字与图片注释。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>孔没有生效</b>：带孔面必须把外环写在第一个，其余为孔环。</li>
+  <li><b>圆弧大于 π 报错</b>：拆分圆弧或改用 OpenCASCADE 内核。</li>
+  <li><b>图片不显示</b>：<code>t4_image.png</code> 需与 .geo 同目录。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t5">
+<h2><span class="badge">t5</span>网格尺寸、宏、循环与体孔洞</h2>
+<div class="obj"><b>本节目标：</b>用自定义<b>宏</b>在立方体中挖出 5 个球形孔洞，用 <code>For</code> 循环批量调用宏、批量定义物理组；理解 <code>newp/newc/newcl/news/newsl/newv</code> 自动标签变量，以及网格算法选项。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>全局尺寸缩放</b>：命令行 <code>-clscale 0.5</code> 或选项 <code>Mesh.MeshSizeFactor</code> 全局缩放所有网格尺寸。</li>
+  <li><b>宏</b>：<code>Macro 名称 ... Return</code>；用 <code>Call 名称;</code> 调用。宏内可使用外部变量（x,y,z,r 等）。</li>
+  <li><b>自动标签变量</b>：<code>newp/newc/newcl/news/newsl/newv</code> 自动为点/曲线/曲线环/面/曲面环/体分配新标签。默认 <code>Geometry.OldNewReg=1</code>（点一类、其余一类共享计数）；设为 0 则每类独立计数。</li>
+  <li><b>循环</b>：<code>For t In {1:5} ... EndFor</code>；<code>Printf</code> 打印，变量均按浮点处理，格式串用 <code>%g</code> 等。</li>
+  <li><b>体孔洞</b>：有 N 个孔洞的体由 N+1 个曲面环定义，第一个为外表面，其余为孔壁；<code>Volume(186) = {theloops[]};</code> 一次传入整个列表。</li>
+  <li><b>标签区间</b>：<code>{23:39:2}</code> 表示 23,25,…,39。</li>
+  <li><b>面/体网格算法</b>：<code>Mesh.Algorithm=6</code>（Frontal-Delaunay，二维默认）；<code>Mesh.Algorithm=1</code>（MeshAdapt）；可对单个面设置 <code>MeshAlgorithm Surface{31,35}=1;</code>。</li>
+  <li><b>高阶网格</b>：<code>Mesh.ElementOrder=2;</code> 配合 <code>Mesh.HighOrderOptimize=2;</code> 生成并优化曲边单元。</li>
+</ul>
+
+<h3>完整脚本（t5.geo，精简注释）</h3>
+<pre><code>lcar1 = .1; lcar2 = .0005; lcar3 = .055;
+// (命令行 -clscale 可整体缩放；-clscale 0.2 约得 23 万节点)
+
+// 截角立方体的 14 个点
+Point(1) = {0.5,0.5,0.5,lcar2}; Point(2) = {0.5,0.5,0,lcar1};
+Point(3) = {0,0.5,0.5,lcar1};   Point(4) = {0,0,0.5,lcar1};
+Point(5) = {0.5,0,0.5,lcar1};   Point(6) = {0.5,0,0,lcar1};
+Point(7) = {0,0.5,0,lcar1};     Point(8) = {0,1,0,lcar1};
+Point(9) = {1,1,0,lcar1};       Point(10) = {0,0,1,lcar1};
+Point(11) = {0,1,1,lcar1};      Point(12) = {1,1,1,lcar1};
+Point(13) = {1,0,1,lcar1};      Point(14) = {1,0,0,lcar1};
+
+Line(1) = {8,9};   Line(2) = {9,12};  Line(3) = {12,11};
+Line(4) = {11,8};  Line(5) = {9,14};  Line(6) = {14,13};
+Line(7) = {13,12}; Line(8) = {11,10}; Line(9) = {10,13};
+Line(10)= {10,4};  Line(11)= {4,5};   Line(12)= {5,6};
+Line(13)= {6,2};   Line(14)= {2,1};   Line(15)= {1,3};
+Line(16)= {3,7};   Line(17)= {7,2};   Line(18)= {3,4};
+Line(19)= {5,1};   Line(20)= {7,8};   Line(21)= {6,14};
+
+Curve Loop(22) = {-11,-19,-15,-18};   Plane Surface(23) = {22};
+Curve Loop(24) = {16,17,14,15};       Plane Surface(25) = {24};
+Curve Loop(26) = {-17,20,1,5,-21,13}; Plane Surface(27) = {26};
+Curve Loop(28) = {-4,-1,-2,-3};       Plane Surface(29) = {28};
+Curve Loop(30) = {-7,2,-5,-6};        Plane Surface(31) = {30};
+Curve Loop(32) = {6,-9,10,11,12,21};  Plane Surface(33) = {32};
+Curve Loop(34) = {7,3,8,9};           Plane Surface(35) = {34};
+Curve Loop(36) = {-10,18,-16,-20,4,-8}; Plane Surface(37) = {36};
+Curve Loop(38) = {-14,-13,-12,19};    Plane Surface(39) = {38};
+
+// 宏：在 (x,y,z) 处挖一个半径 r 的球形孔洞
+Macro CheeseHole
+  p1 = newp; Point(p1) = {x, y, z, lcar3};
+  p2 = newp; Point(p2) = {x+r,y,z, lcar3};
+  p3 = newp; Point(p3) = {x, y+r,z, lcar3};
+  p4 = newp; Point(p4) = {x, y,z+r, lcar3};
+  p5 = newp; Point(p5) = {x-r,y,z, lcar3};
+  p6 = newp; Point(p6) = {x, y-r,z, lcar3};
+  p7 = newp; Point(p7) = {x, y,z-r, lcar3};
+
+  c1 = newc; Circle(c1) = {p2,p1,p7}; c2 = newc; Circle(c2) = {p7,p1,p5};
+  c3 = newc; Circle(c3) = {p5,p1,p4}; c4 = newc; Circle(c4) = {p4,p1,p2};
+  c5 = newc; Circle(c5) = {p2,p1,p3}; c6 = newc; Circle(c6) = {p3,p1,p5};
+  c7 = newc; Circle(c7) = {p5,p1,p6}; c8 = newc; Circle(c8) = {p6,p1,p2};
+  c9 = newc; Circle(c9) = {p7,p1,p3}; c10 = newc; Circle(c10) = {p3,p1,p4};
+  c11 = newc; Circle(c11) = {p4,p1,p6}; c12 = newc; Circle(c12) = {p6,p1,p7};
+
+  l1 = newcl; Curve Loop(l1) = {c5,c10,c4};
+  l2 = newcl; Curve Loop(l2) = {c9,-c5,c1};
+  l3 = newcl; Curve Loop(l3) = {c12,-c8,-c1};
+  l4 = newcl; Curve Loop(l4) = {c8,-c4,c11};
+  l5 = newcl; Curve Loop(l5) = {-c10,c6,c3};
+  l6 = newcl; Curve Loop(l6) = {-c11,-c3,c7};
+  l7 = newcl; Curve Loop(l7) = {-c2,-c7,-c12};
+  l8 = newcl; Curve Loop(l8) = {-c6,-c9,c2};
+
+  s1 = news; Surface(s1) = {l1};
+  s2 = news; Surface(s2) = {l2};
+  s3 = news; Surface(s3) = {l3};
+  s4 = news; Surface(s4) = {l4};
+  s5 = news; Surface(s5) = {l5};
+  s6 = news; Surface(s6) = {l6};
+  s7 = news; Surface(s7) = {l7};
+  s8 = news; Surface(s8) = {l8};
+
+  theloops[t] = newsl;
+  Surface Loop(theloops[t]) = {s1,s2,s3,s4,s5,s6,s7,s8};
+  thehole = newv;
+  Volume(thehole) = theloops[t];
+Return
+
+x = 0; y = 0.75; z = 0; r = 0.09;
+For t In {1:5}
+  x += 0.166;
+  z += 0.166;
+  Call CheeseHole;
+  Physical Volume (t) = thehole;
+  Printf("Hole %g (center={%g,%g,%g}, r=%g) number %g!", t,x,y,z,r,thehole);
+EndFor
+
+// 外表面曲面环，再定义带 5 个孔的体
+theloops[0] = newreg;
+Surface Loop(theloops[0]) = {23:39:2};
+Volume(186) = {theloops[]};
+Physical Volume (10) = 186;
+
+Mesh.Algorithm = 6;                       // 二维 Frontal-Delaunay
+MeshAlgorithm Surface {31, 35} = 1;       // 指定面用 MeshAdapt
+// Mesh.ElementOrder = 2; Mesh.HighOrderOptimize = 2;  // 高阶单元(可选)
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t5.geo</code>，视图显示一个立方体与 5 个球体。</li>
+  <li><kbd>网格 → 3D</kbd> 生成体网格（数量较多，耐心等待）。</li>
+  <li><kbd>工具 → 统计</kbd> 查看节点/单元数；调整命令行 <code>-clscale</code> 可对比网格疏密。</li>
+  <li>若只希望局部网格化：<code>Hide {:}</code> + <code>Recursive Show { Volume{...}; }</code> + <code>Mesh.MeshOnlyVisible=1;</code>（脚本注释中有示例）。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>立方体内含 5 个球形孔洞，网格在球面附近加密（lcar3≈0.055），其余较粗（lcar1=0.1）；每个孔与立方体各有一个物理体。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>标签冲突</b>：<code>newp</code> 等自动分配，避免手动复用已达标签。</li>
+  <li><b>孔没挖通</b>：确保球的 8 个曲面片组成完整封闭曲面环。</li>
+  <li><b>网格过密/内存爆</b>：先用较小 <code>-clscale</code> 或在界面减小尺寸。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t6">
+<h2><span class="badge">t6</span>超限网格与删除实体</h2>
+<div class="obj"><b>本节目标：</b>用 <code>Transfinite Curve/Surface</code> 生成结构化（映射）网格，用 <code>Progression</code> 控制节点渐变；用 <code>Recombine</code> 得到四边形；掌握 <code>Delete</code> 删除实体后重建平面。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>删除</b>：<code>Delete{ Surface{1}; Curve{4}; }</code> 删除实体（注意会连带删除依赖它的更高维实体时需谨慎）。</li>
+  <li><b>Transfinite Curve</b>：<code>Transfinite Curve{2} = 20;</code> 在曲线上强制 20 个均匀节点（含两端点）。</li>
+  <li><b>共享端点</b>：曲线 l1/l2/l3 共端点时，6+6+10 并非 22 个节点，而是 20 个（端点被共享）。</li>
+  <li><b>渐变</b>：<code>Transfinite Curve{-1,3} = 30 Using Progression 1.2;</code> 几何级数；也可用 <code>Using ProgressionSize 0.0005;</code> 指定首单元尺寸；<code>Bump</code>、<code>Beta</code> 为其它分布律。</li>
+  <li><b>Transfinite Surface</b>：<code>Transfinite Surface{1} = {1,2,3,4};</code> 指定四个角点做映射插值；仅 3/4 个角时可省略角点列表。三角化方向可用 <code>Left/Right/Alternate</code>。</li>
+  <li><b>重组</b>：<code>Recombine Surface{1};</code> 生成四边形。</li>
+  <li><b>平滑</b>：<code>Mesh.Smoothing = 100;</code> 椭圆平滑让网格更规整。</li>
+</ul>
+
+<h3>完整脚本（t6.geo，精简注释）</h3>
+<pre><code>lc = 1e-2;
+Point(1) = {0, 0, 0, lc};
+Point(2) = {.1, 0, 0, lc};
+Point(3) = {.1, .3, 0, lc};
+Point(4) = {0, .3, 0, lc};
+Line(1) = {1, 2}; Line(2) = {3, 2}; Line(3) = {3, 4}; Line(4) = {4, 1};
+Curve Loop(1) = {4, 1, -2, 3};
+Plane Surface(1) = {1};
+
+// 删除面与左边，替换为3段
+Delete{ Surface{1}; Curve{4}; }
+
+p1 = newp; Point(p1) = {-0.05, 0.05, 0, lc};
+p2 = newp; Point(p2) = {-0.05, 0.1, 0, lc};
+l1 = newc; Line(l1) = {1, p1};
+l2 = newc; Line(l2) = {p1, p2};
+l3 = newc; Line(l3) = {p2, 4};
+Curve Loop(2) = {2, -1, l1, l2, l3, -3};
+Plane Surface(1) = {-2};
+
+Transfinite Curve{2} = 20;             // 曲线2上均匀20个节点
+Transfinite Curve{l1} = 6;
+Transfinite Curve{l2} = 6;
+Transfinite Curve{l3} = 10;            // 三段合计20（共享端点）
+
+Transfinite Curve{-1, 3} = 30 Using Progression 1.2;  // 渐变30节点
+
+Transfinite Surface{1} = {1, 2, 3, 4}; // 四角点映射
+Recombine Surface{1};                  // 四边形
+
+// 另一个面：角点可省略
+Point(7) = {0.2, 0.2, 0, 1.0}; Point(8) = {0.2, 0.1, 0, 1.0};
+Point(9) = {0.25, 0.2, 0, 1.0}; Point(10)= {0.3, 0.1, 0, 1.0};
+Line(10) = {8, 10}; Line(11) = {10, 9}; Line(12) = {9, 7}; Line(13) = {7, 8};
+Curve Loop(14) = {10, 11, 12, 13};
+Plane Surface(15) = {14};
+Transfinite Curve {10, 11, 12, 13} = 10;
+Transfinite Surface{15};
+
+Mesh.Smoothing = 100;                  // 椭圆平滑
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t6.geo</code>，左侧面带有缺口（因删除了左边并重建）。</li>
+  <li><kbd>网格 → 2D</kbd>，看到结构化四边形网格，右侧渐变明显。</li>
+  <li><kbd>工具 → 选项 → 网格 → 单元 → 重组</kbd> 可开关四边形显示。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>左侧面为规则四边形网格，节点在曲线 1、3 上从密到疏渐变；右侧小面同样是 10×10 结构化四边形。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>Recombine 无效</b>：网格算法与单元数量不配合时可能残留三角形；调整节点数为偶数或换算法。</li>
+  <li><b>删除后旧面编号消失</b>：删除后重建的面沿用旧标签需显式指定（如 <code>Plane Surface(1) = {-2};</code>，负号用于生成反向法向）。</li>
+  <li><b>Transfinite 报"非四边形"</b>：面边界曲线数不足 3/4 时无法映射，检查几何。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t7">
+<h2><span class="badge">t7</span>背景网格</h2>
+<div class="obj"><b>本节目标：</b>用外部后处理视图（<code>.pos</code>）作为“背景网格”，精确控制每个位置的网格尺寸。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>背景网格</b>：本质是一类“尺寸场”的特例，视图里存的不是物理量而是目标单元尺寸。</li>
+  <li><b>Merge</b>：读入 <code>.pos</code>（解析格式后处理视图）或其它视图文件。</li>
+  <li><b>NewModel</b>：若视图是基于模型的（与某网格绑定），先新建模型容纳几何，避免网格化时破坏背景网格；列表型视图不强制需要。</li>
+  <li><b>Background Mesh View[0]</b>：把第 0 个视图作为当前背景网格尺寸场。</li>
+  <li><b>只看背景网格</b>：设 <code>Mesh.MeshSizeExtendFromBoundary=0; Mesh.MeshSizeFromPoints=0; Mesh.MeshSizeFromCurvature=0;</code> 忽略其它尺寸约束。</li>
+</ul>
+
+<h3>完整脚本（t7.geo）</h3>
+<pre><code>Merge "t7_bgmesh.pos";     // 读入含目标尺寸的列表型视图
+NewModel;                   // 新建模型承载几何
+Merge "t1.geo";             // 读入几何
+Background Mesh View[0];    // 以视图0作为背景尺寸场
+
+Mesh.MeshSizeExtendFromBoundary = 0;
+Mesh.MeshSizeFromPoints = 0;
+Mesh.MeshSizeFromCurvature = 0;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>把 <code>t7_bgmesh.pos</code>、<code>t1.geo</code> 放在同一目录，打开 <code>t7.geo</code>。</li>
+  <li><kbd>网格 → 2D</kbd> 网格化，单元尺寸随背景视图变化。</li>
+  <li><kbd>工具 → 可见性</kbd> 可隐藏/显示该视图以便对比。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>矩形面上的网格密度不再均匀，而是按 <code>t7_bgmesh.pos</code> 中给定的尺寸分布。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>找不到 .pos 文件</b>：教程数据文件在源码 <code>tutorials/</code> 目录，需一起拷贝。</li>
+  <li><b>尺寸没变化</b>：确认 <code>Background Mesh View[0]</code> 的索引正确，且已关闭其它尺寸来源。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t8">
+<h2><span class="badge">t8</span>后处理、图片导出与动画</h2>
+<div class="obj"><b>本节目标：</b>加载/设置多个后处理视图，控制显示方式（等值面、颜色表、标量/矢量），并用脚本循环旋转视角、逐帧截图、拼接成动画。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>视图数量</b>：<code>PostProcessing.NbViews</code> 为当前视图总数；<code>v0 = PostProcessing.NbViews-4;</code> 定位新加的 4 个视图。</li>
+  <li><b>常用视图选项</b>：<code>IntervalsType</code>（1=连续、2=离散）、<code>OffsetZ</code>、<code>RaiseZ</code>、<code>Light</code>、<code>ShowScale</code>、<code>ColorTable</code>、<code>NbIso</code>、<code>Type</code>、<code>PositionX/Y</code>、<code>Width/Height</code>。</li>
+  <li><b>时间步</b>：<code>View[v].TimeStep</code> 控制当前显示时刻，配合 <code>NbTimeStep</code> 做循环动画。</li>
+  <li><b>重绘</b>：<code>Draw;</code> 刷新图形；<code>DrawForceChanged;</code> 强制重建顶点数组。</li>
+  <li><b>截图</b>：<code>Print Sprintf("t8-%g.jpg", num2);</code> 保存当前图像窗口为图片。</li>
+  <li><b>系统调用</b>：<code>System "ffmpeg -i t8-%d.jpg t8.mpg"</code> 拼成视频。</li>
+</ul>
+
+<h3>完整脚本（t8.geo，精简注释）</h3>
+<pre><code>Include "t1.geo";
+Include "view1.pos";
+Include "view1.pos";
+Include "view4.pos";
+
+General.Trackball = 0;
+General.RotationX = 0; General.RotationY = 0; General.RotationZ = 0;
+General.Color.Background = White; General.Color.Foreground = Black;
+General.Color.Text = Black;
+General.Orthographic = 0;
+General.Axes = 0; General.SmallAxes = 0;
+
+v0 = PostProcessing.NbViews-4;
+v1 = v0+1; v2 = v0+2; v3 = v0+3;
+
+View[v0].IntervalsType = 2;
+View[v0].OffsetZ = 0.05;
+View[v0].RaiseZ = 0;
+View[v0].Light = 1;
+View[v0].ShowScale = 0;
+View[v0].SmoothNormals = 1;
+
+View[v1].IntervalsType = 1;
+View[v1].ColorTable = { Green, Blue };
+View[v1].NbIso = 10;
+View[v1].ShowScale = 0;
+
+View[v2].Name = "Test...";
+View[v2].Axes = 1; View[v2].Color.Axes = Black;
+View[v2].IntervalsType = 2; View[v2].Type = 2;
+View[v2].AutoPosition = 0;
+View[v2].PositionX = 85; View[v2].PositionY = 50;
+View[v2].Width = 200; View[v2].Height = 130;
+
+View[v3].Visible = 0;
+
+t = 0;
+For num In {1:3}
+  View[v0].TimeStep = t; View[v1].TimeStep = t;
+  View[v2].TimeStep = t; View[v3].TimeStep = t;
+  t = (View[v0].TimeStep &lt; View[v0].NbTimeStep-1) ? t+1 : 0;
+  View[v0].RaiseZ += 0.01/View[v0].Max * t;
+
+  If (num == 3)
+    General.GraphicsWidth = General.MenuWidth + 640;
+    General.GraphicsHeight = 480;
+  EndIf
+
+  frames = 50;
+  For num2 In {1:frames}
+    General.RotationX += 10;
+    General.RotationY = General.RotationX / 3;
+    General.RotationZ += 0.1;
+    Sleep 0.01;
+    Draw;
+    If (num == 3)
+      // Print Sprintf("t8-%g.jpg", num2);   // 逐帧截图(取消注释)
+    EndIf
+  EndFor
+
+  If(num == 3)
+    // System "ffmpeg -i t8-%d.jpg t8.mpg";  // 合成视频(取消注释)
+  EndIf
+EndFor
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>把 <code>view1.pos</code>、<code>view4.pos</code>、<code>t1.geo</code> 放在一起，打开 <code>t8.geo</code>。</li>
+  <li>视图会自动旋转演示动画；取消脚本中的 <code>Print</code> 注释即可导出图片序列。</li>
+  <li>也可用 <kbd>文件 → 导出</kbd> 选择 MPEG 直接导出预定义动画。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>四个后处理视图以不同样式叠加显示，场景持续旋转；开启截图后生成 <code>t8-*.jpg</code> 序列。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>动画卡顿</b>：<code>Sleep 0.01</code> 与 50 帧×3 循环较长，可减小帧数。</li>
+  <li><b>视图索引错误</b>：确保按顺序 Include，且 <code>v0</code> 计算与实际视图数一致。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t9">
+<h2><span class="badge">t9</span>插件（Plugins）</h2>
+<div class="obj"><b>本节目标：</b>通过脚本调用内置后处理插件：等值面 Isosurface、切平面 CutPlane、文字注记 Annotate，并设置各自参数。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>插件调用</b>：<code>Plugin(名称).参数 = 值;</code> 设置参数；<code>Plugin(名称).Run;</code> 执行。界面中可右键视图按钮 → <kbd>插件</kbd>。</li>
+  <li><b>Isosurface</b>：从三维标量视图中提取某一等值面；<code>Value</code> 等值，<code>View</code> 源视图索引。</li>
+  <li><b>CutPlane</b>：用平面 A*x+B*y+C*z+D=0 切三维视图得到截面。</li>
+  <li><b>Annotate</b>：在指定窗口/模型坐标加文字；<code>X=1.e5</code> 约定为水平居中。</li>
+</ul>
+
+<h3>完整脚本（t9.geo，精简注释）</h3>
+<pre><code>Include "view3.pos";              // 读入三维标量视图
+
+// 等值面
+Plugin(Isosurface).Value = 0.67;
+Plugin(Isosurface).View = 0;
+Plugin(Isosurface).Run;
+
+// 切平面
+Plugin(CutPlane).A = 0;
+Plugin(CutPlane).B = 0.2;
+Plugin(CutPlane).C = 1;
+Plugin(CutPlane).D = 0;
+Plugin(CutPlane).View = 0;
+Plugin(CutPlane).Run;
+
+// 文字注记（标题）
+Plugin(Annotate).Text = "A nice title";
+Plugin(Annotate).X = 1.e5;
+Plugin(Annotate).Y = 50;
+Plugin(Annotate).Font = "Times-BoldItalic";
+Plugin(Annotate).FontSize = 28;
+Plugin(Annotate).Align = "Center";
+Plugin(Annotate).View = 0;
+Plugin(Annotate).Run;
+
+Plugin(Annotate).Text = "(and a small subtitle)";
+Plugin(Annotate).Y = 70;
+Plugin(Annotate).Font = "Times-Roman";
+Plugin(Annotate).FontSize = 12;
+Plugin(Annotate).Run;
+
+View[0].Light = 1;
+View[0].IntervalsType = 1;
+View[0].NbIso = 6;
+View[0].SmoothNormals = 1;
+View[1].IntervalsType = 2;
+View[2].IntervalsType = 2;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t9.geo</code>（需 <code>view3.pos</code>）。</li>
+  <li>视图区出现等值面（半透明壳）、切平面截面和标题文字。</li>
+  <li>在视图按钮上右键 → <kbd>插件</kbd> 可交互修改参数并重跑。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>原三维标量场被 Isosurface 提取出 0.67 等值面，CutPlane 显示 A/B/C/D 定义的截面，画面顶部有标题与副标题。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>插件无输出</b>：检查源视图索引 <code>View</code> 是否指向一个三维标量视图。</li>
+  <li><b>文字位置异常</b>：窗口坐标与模型坐标混用；<code>1.e5</code> 仅为“居中”约定值。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t10">
+<h2><span class="badge">t10</span>网格尺寸场（Mesh Size Fields）</h2>
+<div class="obj"><b>本节目标：</b>用尺寸场代替逐点指定尺寸；组合 Distance、Threshold、MathEval、Box、Min 等场，实现局部加密与函数式尺寸分布。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Field</b>：<code>Field[i] = 类型;</code> 再用 <code>Field[i].参数 = 值;</code> 配置。<b>索引从 1 开始</b>。</li>
+  <li><b>Distance</b>：到点/曲线的距离，<code>PointsList</code>/<code>CurvesList</code>，<code>Sampling</code> 曲线采样点数。</li>
+  <li><b>Threshold</b>：在 [DistMin, DistMax] 内把尺寸从 SizeMin 线性过渡到 SizeMax，输入为 <code>InField</code>。</li>
+  <li><b>MathEval</b>：用坐标 (x,y,z) 的数学表达式定义尺寸；也可用其它场（如 F4）作为变量。</li>
+  <li><b>Box</b>：盒内 <code>VIn</code>、盒外 <code>VOut</code>，<code>Thickness</code> 为过渡带。</li>
+  <li><b>Min</b>：<code>FieldsList</code> 取多个场的最小值；<code>Background Field = i;</code> 指定当前背景场。</li>
+  <li><b>尺寸决策规则</b>：Gmsh 在局部取以下最小值的组合：模型包围盒尺寸、点尺寸、曲率尺寸、背景场、逐实体约束；再被 <code>[MeshSizeMin, MeshSizeMax]</code> 截断并乘 <code>MeshSizeFactor</code>。</li>
+  <li><b>算法</b>：Frontal-Delaunay(<code>6</code>) 质量高；Delaunay(<code>5</code>) 更适合剧烈变化的尺寸场。</li>
+</ul>
+
+<h3>完整脚本（t10.geo，精简注释）</h3>
+<pre><code>lc = .15;
+Point(1) = {0.0,0.0,0,lc}; Point(2) = {1,0.0,0,lc};
+Point(3) = {1,1,0,lc};     Point(4) = {0,1,0,lc};
+Point(5) = {0.2,.5,0,lc};
+Line(1) = {1,2}; Line(2) = {2,3}; Line(3) = {3,4}; Line(4) = {4,1};
+Curve Loop(5) = {1,2,3,4}; Plane Surface(6) = {5};
+
+// 场1：到点5和曲线2的距离
+Field[1] = Distance;
+Field[1].PointsList = {5};
+Field[1].CurvesList = {2};
+Field[1].Sampling = 100;
+
+// 场2：把距离映射为尺寸(lc/30 ~ lc)
+Field[2] = Threshold;
+Field[2].InField = 1;
+Field[2].SizeMin = lc / 30;
+Field[2].SizeMax = lc;
+Field[2].DistMin = 0.15;
+Field[2].DistMax = 0.5;
+
+// 场3：坐标函数尺寸
+Field[3] = MathEval;
+Field[3].F = "cos(4*3.14*x) * sin(4*3.14*y) / 10 + 0.101";
+
+// 场4：到点1的距离；场5：基于场4的三次控制
+Field[4] = Distance; Field[4].PointsList = {1};
+Field[5] = MathEval;
+Field[5].F = Sprintf("F4^3 + %g", lc / 100);
+
+// 场6：盒内加密
+Field[6] = Box;
+Field[6].VIn = lc / 15; Field[6].VOut = lc;
+Field[6].XMin = 0.3; Field[6].XMax = 0.6;
+Field[6].YMin = 0.3; Field[6].YMax = 0.6;
+Field[6].Thickness = 0.3;
+
+// 场7：取 2/3/5/6 的最小值作为背景
+Field[7] = Min;
+Field[7].FieldsList = {2, 3, 5, 6};
+Background Field = 7;
+
+Mesh.MeshSizeExtendFromBoundary = 0;
+Mesh.MeshSizeFromPoints = 0;
+Mesh.MeshSizeFromCurvature = 0;
+Mesh.Algorithm = 5;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t10.geo</code>；可在 <kbd>网格 → 定义 → 尺寸场</kbd> 中查看各场参数。</li>
+  <li><kbd>网格 → 2D</kbd>，观察点 5 与曲线 2 附近明显加密、盒区局部加密、整体呈函数分布。</li>
+  <li>切换 <code>Background Field</code> 的值可对比不同场的组合效果。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>网格尺寸在点 5 与曲线 2 周围最小，盒区域二次加密，整体呈余弦函数波动；边界未额外过加密。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>场索引从 0 开始写</b>：尺寸场索引从 1 开始，<code>Field[0]</code> 无效。</li>
+  <li><b>网格仍过密</b>：检查是否关闭了 <code>MeshSizeFromPoints/Curvature/ExtendFromBoundary</code>。</li>
+  <li><b>MathEval 引用场</b>：用 <code>F4</code> 引用场 4，注意大小写与拼写。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t11">
+<h2><span class="badge">t11</span>非结构四边形网格</h2>
+<div class="obj"><b>本节目标：</b>把非结构三角形网格“重组”为四边形；理解 quad-dominant 与 full-quad 两类策略，以及 Blossom、Frontal-Delaunay for quads、Packing of parallelograms 等算法。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Recombine Surface</b>：<code>Recombine Surface{100};</code> 把三角网格两两合并为四边形；<code>Mesh.RecombineAll=1;</code> 全局开启。</li>
+  <li><b>Quad-dominant</b>：允许残留少量三角形；默认 <code>Mesh.RecombinationAlgorithm=1</code>（Blossom，最小代价完美匹配）。</li>
+  <li><b>专用三角化</b>：<code>Mesh.Algorithm=8</code>（Frontal-Delaunay for quads，产生近似直角三角）；<code>=9</code>（Packing of parallelograms，沿边界对齐）。</li>
+  <li><b>Full-quad</b>：先把网格尺寸放大一倍，重组后再细分，每个四边形拆成 4 个、三角形拆成 3 个，结果全为四边形且尺寸不变；<code>Mesh.RecombinationAlgorithm=2</code>（简单）/ <code>=3</code>（Blossom）。</li>
+  <li><b>细分</b>：<code>Mesh.SubdivisionAlgorithm=1;</code> 对已生成网格整体细分一次。</li>
+</ul>
+
+<h3>完整脚本（t11.geo，精简注释）</h3>
+<pre><code>Point(1) = {-1.25, -.5, 0}; Point(2) = {1.25, -.5, 0};
+Point(3) = {1.25, 1.25, 0};  Point(4) = {-1.25, 1.25, 0};
+Line(1) = {1, 2}; Line(2) = {2, 3}; Line(3) = {3, 4}; Line(4) = {4, 1};
+Curve Loop(4) = {1, 2, 3, 4}; Plane Surface(100) = {4};
+
+// 解析尺寸场
+Field[1] = MathEval;
+Field[1].F = "0.01*(1.0+30.*(y-x*x)*(y-x*x) + (1-x)*(1-x))";
+Background Field = 1;
+
+Recombine Surface{100};      // 重组为四边形
+
+// 用 ONELAB 参数对比不同策略
+DefineConstant[
+  algorithm = {6, Choices{6 = "Frontal-Delaunay",
+                          8 = "Frontal-Delaunay for quads",
+                          9 = "Packing of parallelograms"},
+    Name "Parameters/1Meshing algorithm"},
+  recombination = {1, Choices{0 = "Simple", 1 = "Blossom",
+                              2 = "Simple full-quad", 3 = "Blossom full-quad"},
+    Name "Parameters/2Recombination algorithm"},
+  subdivision = {0, Choices{0 = "None", 1 = "All quadrangles"},
+    Name "Parameters/3Subdivision"}
+];
+
+Mesh.Algorithm = algorithm;
+Mesh.RecombinationAlgorithm = recombination;
+Mesh.SubdivisionAlgorithm = subdivision;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t11.geo</code>，在 ONELAB 参数面板选择算法组合。</li>
+  <li><kbd>网格 → 2D</kbd>，观察纯四边形 / 混合四边形 / 细分全四边形三种效果。</li>
+  <li><kbd>工具 → 统计</kbd> 对比四边形与三角形数量。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>选择 full-quad 时整片区域为四边形且无三角形；Packing 算法下四边形更贴合边界。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>仍有三角形</b>：quad-dominant 属正常残留，要纯四边形选 full-quad（recombination=2/3）。</li>
+  <li><b>full-quad 警告奇数节点</b>：每条曲线需偶数单元；若人为设奇数（如超限曲线），该面将不细分并告警。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t12">
+<h2><span class="badge">t12</span>Compound 跨面网格</h2>
+<div class="obj"><b>本节目标：</b>用 <code>Compound Curve/Surface</code> 让网格“跨越”面/线边界生成，适用于导入的 CAD 模型里带不必要小特征的场景。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Compound 处理流程</b>：① 分别对底层实体网格化 → ② 生成离散实体合并各自网格 → ③ 在该离散实体上计算离散参数化（分段线性映射）→ ④ 用此参数化重新网格化 → ⑤ 可选地把单元/节点重新归类回原实体。</li>
+  <li><b>前提</b>：合并后的形状必须“足够简单”才能重新参数化；否则先用 <code>t13</code> 的流程生成可参数化补片。</li>
+  <li><b>尺寸</b>：<code>Mesh.CompoundMeshSizeFactor</code> 控制底层网格相对最终网格的细化程度（通常底层更细）。</li>
+  <li><b>回归类</b>：<code>Mesh.CompoundClassify</code> 控制是否在步骤⑤把单元映射回原实体。</li>
+</ul>
+
+<h3>完整脚本（t12.geo，精简注释）</h3>
+<pre><code>lc = 0.1;
+Point(1) = {0, 0, 0, lc};       Point(2) = {1, 0, 0, lc};
+Point(3) = {1, 1, 0.5, lc};     Point(4) = {0, 1, 0.4, lc};
+Point(5) = {0.3, 0.2, 0, lc};   Point(6) = {0, 0.01, 0.01, lc};
+Point(7) = {0, 0.02, 0.02, lc}; Point(8) = {1, 0.05, 0.02, lc};
+Point(9) = {1, 0.32, 0.02, lc};
+
+Line(1) = {1, 2}; Line(2) = {2, 8}; Line(3) = {8, 9};
+Line(4) = {9, 3}; Line(5) = {3, 4}; Line(6) = {4, 7};
+Line(7) = {7, 6}; Line(8) = {6, 1}; Spline(9) = {7, 5, 9};
+Line(10) = {6, 8};
+
+Curve Loop(11) = {5, 6, 9, 4};     Surface(1) = {11};
+Curve Loop(13) = {-9, 3, 10, 7};   Surface(5) = {13};
+Curve Loop(15) = {-10, 2, 1, 8};   Surface(10) = {15};
+
+Compound Curve{2, 3, 4};      // 曲线2/3/4 当作一根曲线
+Compound Curve{6, 7, 8};      // 曲线6/7/8 当作一根曲线
+Compound Surface{1, 5, 10};   // 三个面当作一个面
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t12.geo</code>，看到三块拼接的曲面。</li>
+  <li><kbd>网格 → 2D</kbd>，网格会连续跨越面 1/5/10 的边界（不会在细缝处断开）。</li>
+  <li>对比注释掉 <code>Compound</code> 命令后重网格化的差异。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>整体成为一张连续曲面上的网格，曲线 2–4、6–8 不再在小特征处强行生成独立节点。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>Compound 失败/告警</b>：形状太复杂无法重新参数化，先 <code>ClassifySurfaces</code> + <code>CreateGeometry</code>。</li>
+  <li><b>最终网格过粗</b>：把 <code>Mesh.CompoundMeshSizeFactor</code> 调小让底层更细。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t13">
+<h2><span class="badge">t13</span>无 CAD 模型时对 STL 重网格</h2>
+<div class="obj"><b>本节目标：</b>导入纯 STL 三角网格，按几何特征把表面分割成补片并重新参数化，生成“离散几何”，再像普通实体一样网格化。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>ClassifySurfaces</b>：<code>ClassifySurfaces{角度, includeBoundary, forceParametrizablePatches, curveAngle};</code> 依据二面角阈值把三角面归为补片（补片→新离散面，边→离散曲线）。</li>
+  <li><b>CreateGeometry</b>：为每个离散曲线/面计算参数化，生成可用于重网格的几何。</li>
+  <li><b>参数</b>：<code>angle</code> 尖锐边角度阈值；<code>forceParametrizablePatches</code> 强制生成可参数化补片；<code>includeBoundary</code> 包含开边界；<code>curveAngle</code> 强制曲线分割角。</li>
+  <li><b>批处理等价</b>：<code>gmsh t13.stl -reparam 40</code>。</li>
+  <li><b>与 CAD 对比</b>：若有 STEP 等 CAD，应优先用 CAD（更精确、更平滑、网格质量更好）；离散重网格更适合密集影像/扫描 STL。</li>
+</ul>
+
+<h3>完整脚本（t13.geo，精简注释）</h3>
+<pre><code>Merge "t13_data.stl";       // 导入待重网格的 STL
+
+DefineConstant[
+  angle = {40, Min 20, Max 120, Step 1,
+    Name "Parameters/Angle for surface detection"},
+  forceParametrizablePatches = {0, Choices{0,1},
+    Name "Parameters/Create surfaces guaranteed to be parametrizable"},
+  includeBoundary = 1,
+  curveAngle = 180
+];
+ClassifySurfaces{angle * Pi/180, includeBoundary, forceParametrizablePatches,
+                 curveAngle * Pi / 180};
+CreateGeometry;
+
+Surface Loop(1) = Surface{:};   // 用全部面组成一个壳
+Volume(1) = {1};
+
+// 用尺寸场控制（可选）
+funny = DefineNumber[0, Choices{0,1},
+  Name "Parameters/Apply funny mesh size field?" ];
+Field[1] = MathEval;
+If(funny)
+  Field[1].F = "2*Sin((x+y)/5) + 3";
+Else
+  Field[1].F = "4";
+EndIf
+Background Field = 1;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>把 <code>t13_data.stl</code> 与脚本放一起，打开 <code>t13.geo</code>。</li>
+  <li>在 ONELAB 中调整识别角度，重新网格化对比补片划分。</li>
+  <li><kbd>网格 → 2D/3D</kbd> 得到干净的重网格结果。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>STL 表面被分割为若干可参数化补片，网格均匀、边界特征保留。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>补片过于破碎</b>：调大 <code>angle</code> 或启用 <code>forceParametrizablePatches</code>。</li>
+  <li><b>体积封闭失败</b>：STL 可能有破洞，需先修补。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t14">
+<h2><span class="badge">t14</span>同调与上同调计算</h2>
+<div class="obj"><b>本节目标：</b>用网格计算（相对）同调/上同调空间基，得到“薄切割”“厚切割”，结果以物理组形式存回网格。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Homology</b>：<code>Homology {{域}, {子域}};</code> 找相对同调基；结果为物理组（每条链一个）。</li>
+  <li><b>Cohomology</b>：<code>Cohomology {{域}, {子域}};</code> 得上同调基（厚切割）。</li>
+  <li><b>物理组用途</b>：定义计算域与相对子域（如“端子”面）。</li>
+  <li><b>Boundary</b>：<code>Boundary{ Volume{...}; }</code> 取体的边界面集合。</li>
+</ul>
+
+<h3>完整脚本（t14.geo，精简注释）</h3>
+<pre><code>m = 0.5; h = 2;
+Point(1) = {0, 0, 0, m};   Point(2) = {10, 0, 0, m};
+Point(3) = {10, 10, 0, m}; Point(4) = {0, 10, 0, m};
+Point(5) = {4, 4, 0, m};   Point(6) = {6, 4, 0, m};
+Point(7) = {6, 6, 0, m};   Point(8) = {4, 6, 0, m};
+Point(9) = {2, 0, 0, m};   Point(10) = {8, 0, 0, m};
+Point(11) = {2, 10, 0, m}; Point(12) = {8, 10, 0, m};
+
+Line(1) = {1, 9};  Line(2) = {9, 10}; Line(3) = {10, 2};
+Line(4) = {2, 3};  Line(5) = {3, 12}; Line(6) = {12, 11};
+Line(7) = {11, 4}; Line(8) = {4, 1};  Line(9) = {5, 6};
+Line(10) = {6, 7}; Line(11) = {7, 8}; Line(12) = {8, 5};
+
+Curve Loop(13) = {6, 7, 8, 1, 2, 3, 4, 5};
+Curve Loop(14) = {11, 12, 9, 10};
+Plane Surface(15) = {13, 14};
+
+e() = Extrude {0, 0, h}{ Surface{15}; };
+
+Physical Volume(1) = {e(1)};              // 整个域
+Physical Surface(70) = {e(3)};            // 四个"端子"
+Physical Surface(71) = {e(5)};
+Physical Surface(72) = {e(7)};
+Physical Surface(73) = {e(9)};
+
+bnd() = Boundary{ Volume{e(1)}; };        // 整个域表面
+Physical Surface(80) = bnd();
+bnd() -= {e(3), e(5), e(7), e(9)};
+Physical Surface(75) = bnd();             // 非端子的其它表面
+
+Homology {{1}, {70, 71, 72, 73}};         // 相对同调（薄切割）
+Homology {{1}, {75}};                     // 与之同构的同调基
+Cohomology {{1}, {70, 71, 72, 73}};       // 上同调（厚切割）
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t14.geo</code>，<kbd>网格 → 3D</kbd> 生成网格。</li>
+  <li>执行脚本中的 Homology/Cohomology（解析时即执行），结果作为新的物理组出现。</li>
+  <li>在 <kbd>工具 → 可见性</kbd> 中查看新增的切割链单元。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>生成若干代表“薄切割”与“厚切割”的网格链，并作为物理组保存在网格里。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>结果为空</b>：域/子域物理组编号不正确，或未先网格化。</li>
+  <li><b>切割不闭合</b>：确保“端子”面确实位于域边界上。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t15">
+<h2><span class="badge">t15</span>嵌入点、线、面</h2>
+<div class="obj"><b>本节目标：</b>用嵌入约束强制低维实体（点/曲线/面）与高维网格共形，即使它们不位于高维实体边界上。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>嵌入</b>：默认只有位于边界的低维实体才与高维网格共形；嵌入可打破此限制。</li>
+  <li><b>命令</b>：<code>Point{p} In Surface{s};</code>、<code>Curve{c} In Surface{s};</code>、<code>Point{p} In Volume{v};</code>、<code>Curve{c} In Volume{v};</code>、<code>Surface{s} In Volume{v};</code>。</li>
+  <li><b>OpenCASCADE</b>：对不同维度实体做 <code>BooleanFragments</code> 时会自动嵌入低维实体。</li>
+</ul>
+
+<h3>完整脚本（t15.geo，精简注释）</h3>
+<pre><code>Include "t1.geo";
+
+lc = lc * 4;                 // 粗网格
+MeshSize {1:4} = lc;
+
+Point(5) = {0.02, 0.02, 0, lc};
+Point{5} In Surface{1};      // 点嵌入面
+
+Point(6) = {0.02, 0.12, 0, lc};
+Point(7) = {0.04, 0.18, 0, lc};
+Line(5) = {6, 7};
+Curve{5} In Surface{1};      // 线嵌入面
+
+Extrude {0, 0, 0.1}{ Surface {1}; }   // 拉伸出体
+
+p = newp; Point(p) = {0.07, 0.15, 0.025, lc};
+Point{p} In Volume {1};              // 点嵌入体
+
+l = newc;
+Point(p+1) = {0.025, 0.15, 0.025, lc};
+Line(l) = {7, p+1};
+Curve{l} In Volume {1};              // 线嵌入体
+
+Point(p+2) = {0.02, 0.12, 0.05, lc};
+Point(p+3) = {0.04, 0.12, 0.05, lc};
+Point(p+4) = {0.04, 0.18, 0.05, lc};
+Point(p+5) = {0.02, 0.18, 0.05, lc};
+Line(l+1) = {p+2, p+3}; Line(l+2) = {p+3, p+4};
+Line(l+3) = {p+4, p+5}; Line(l+4) = {p+5, p+2};
+ll = newcl; Curve Loop(ll) = {l+1:l+4};
+s = news; Plane Surface(s) = {ll};
+Surface{s} In Volume {1};            // 面嵌入体
+
+Physical Point("Embedded point") = {p};
+Physical Curve("Embedded curve") = {l};
+Physical Surface("Embedded surface") = {s};
+Physical Volume("Volume") = {1};
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t15.geo</code>，<kbd>网格 → 3D</kbd>。</li>
+  <li>检查体内嵌入的点/线/面上都有节点，且与周围网格共形（无悬挂节点）。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>嵌入点、线、面均被网格精确穿过，网格在这些位置连续、无裂缝。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>嵌入无效</b>：实体必须在被嵌入实体的内部或边界上，否则报错。</li>
+  <li><b>网格质量下降</b>：过度嵌入会增加约束，适当放粗尺寸。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t16">
+<h2><span class="badge occ">OCC</span><span class="badge">t16</span>构造实体几何（CSG）与 OpenCASCADE 内核</h2>
+<div class="obj"><b>本节目标：</b>切换到 OpenCASCADE 内核，用基本体（Box/Sphere）+ 布尔运算（差/片段）快速构建与 t5 相同的“立方体含 5 个球形夹杂”模型；用 <code>CombinedBoundary/Closest/PointsOf/In BoundingBox</code> 定位边界。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>切换内核</b>：<code>SetFactory("OpenCASCADE");</code> 之后所有命令由 OCC 处理。</li>
+  <li><b>基本体</b>：<code>Box(1) = {x,y,z, dx,dy,dz};</code>、<code>Sphere(1) = {x,y,z,r};</code>、<code>Rectangle</code> 等。</li>
+  <li><b>布尔差</b>：<code>BooleanDifference(新) = { Volume{1}; Delete; }{ Volume{2}; Delete; };</code> 带 <code>Delete</code> 自动删除原实体。</li>
+  <li><b>布尔片段</b>：<code>BooleanFragments{...}{...}</code> 以共形方式相交所有体（不产生重复界面），适合“夹杂”需与基体共形网格。</li>
+  <li><b>标签保持</b>：<code>Geometry.OCCBooleanPreserveNumbering</code> 控制布尔后尽量保留原标签。</li>
+  <li><b>定位工具</b>：<code>CombinedBoundary{...}</code> 取组合边界；<code>Closest{点}{面集合}</code> 找最近的面；<code>PointsOf{...}</code> 取实体的点；<code>In BoundingBox{...}</code> 按包围盒选实体。</li>
+</ul>
+
+<h3>完整脚本（t16.geo，精简注释）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+
+Box(1) = {0,0,0, 1,1,1};
+Box(2) = {0,0,0, 0.5,0.5,0.5};
+BooleanDifference(3) = { Volume{1}; Delete; }{ Volume{2}; Delete; }; // 立方体减 1/8
+
+x = 0 ; y = 0.75 ; z = 0 ; r = 0.09 ;
+For t In {1:5}
+  x += 0.166 ;
+  z += 0.166 ;
+  Sphere(3 + t) = {x,y,z,r};
+  Physical Volume(t) = {3 + t};
+EndFor
+
+// 共形相交：5 个球作为夹杂
+v() = BooleanFragments{ Volume{3}; Delete; }{ Volume{3 + 1 : 3 + 5}; Delete; };
+
+Physical Volume(10) = v(0);       // 立方体新标签需程序取回
+
+// 取边界面中离 (1,1,0.5) 最近的两个面
+bnd() = CombinedBoundary{ Volume{:}; };
+closest() = Closest {1,1,0.5} { Surface{bnd()}; };
+Physical Surface("Top & right surfaces", 100) = {closest(0), closest(1)};
+
+// 统一尺寸，再对球面点与角点单独设置
+lcar1 = .1; lcar2 = .0005; lcar3 = .055;
+MeshSize{ PointsOf{ Volume{:}; } } = lcar1;
+MeshSize{ PointsOf{ Volume{3 + 1 : 3 + 5}; } } = lcar3;
+
+eps = 1e-3;
+p() = Point In BoundingBox{0.5-eps, 0.5-eps, 0.5-eps,
+                           0.5+eps, 0.5+eps, 0.5+eps};
+MeshSize{ p() } = lcar2;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t16.geo</code>，得到立方体（缺一角）内含 5 个球。</li>
+  <li><kbd>网格 → 3D</kbd>，球面与立方体网格共形。</li>
+  <li><kbd>工具 → 选项 → 几何 → 通用</kbd> 可看到当前内核为 OpenCASCADE。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>与 t5 类似的几何，但通过 CSG 构建；球体作为“夹杂”与基体共形贴合，尺寸在球面与角点处加密。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>布尔后标签变化</b>：用 <code>v() = ...</code> 返回列表取值，不要硬编码。</li>
+  <li><b>内核未生效</b>：<code>SetFactory</code> 必须在相关命令之前。</li>
+  <li><b>编译版无 OCC</b>：需以 <code>ENABLE_OCC=ON</code> 构建并带 OCC 运行库，否则该课无法运行。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t17">
+<h2><span class="badge occ">OCC</span><span class="badge">t17</span>各向异性背景网格</h2>
+<div class="obj"><b>本节目标：</b>用存放在 <code>.pos</code> 视图中的度量张量（metric tensor）场生成各向异性二维网格；需使用 bamg 作为二维网格生成器。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>各向异性网格</b>：单元在不同方向上有不同尺寸，适合边界层、狭长特征等。</li>
+  <li><b>度量场</b>：背景视图保存每个点的 2×2/3×3 度量张量，而非标量尺寸。</li>
+  <li><b>bamg</b>：<code>Mesh.Algorithm=7</code> 选择 bamg 生成器。</li>
+  <li><b>参数</b>：<code>Mesh.SmoothRatio</code>（平滑比）、<code>Mesh.AnisoMax</code>（最大各向异性比）。</li>
+</ul>
+
+<h3>完整脚本（t17.geo）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+Rectangle(1) = {-2, -2, 0, 4, 4};   // 边长 4 的正方形
+
+Merge "t17_bgmesh.pos";             // 含各向异性度量的视图
+Background Mesh View[0];
+
+Mesh.SmoothRatio = 3;
+Mesh.AnisoMax = 1000;
+Mesh.Algorithm = 7;                 // 使用 bamg
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>把 <code>t17_bgmesh.pos</code> 与脚本放一起，打开 <code>t17.geo</code>。</li>
+  <li><kbd>网格 → 2D</kbd>，观察网格沿特定方向拉长。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>正方形内出现明显各向异性的三角形网格，单元沿度量场主方向拉伸。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>仍是各向同性</b>：确认 <code>Mesh.Algorithm=7</code> 且背景视图确含张量数据。</li>
+  <li><b>找不到 .pos</b>：从源码 tutorials 目录拷贝。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t18">
+<h2><span class="badge occ">OCC</span><span class="badge">t18</span>周期网格</h2>
+<div class="obj"><b>本节目标：</b>对曲面/曲线施加周期性约束，使对应边界面上的网格完全一致（用于周期性边界条件）；并演示在大规模 CSG 几何中自动识别对应面。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>Periodic Surface</b>：<code>Periodic Surface {从面} = {主面} Translate {dx,dy,dz};</code> 从面网格由主面复制而来。</li>
+  <li><b>变换类型</b>：可用 <code>Translate</code>、<code>Rotation</code> 或一般 <code>Affine</code>。</li>
+  <li><b>自动配对</b>：复杂 CSG 中可枚举面、取包围盒、平移后比较，自动建立周期约束。</li>
+  <li><b>包围盒精度</b>：<code>Geometry.OCCBoundsUseStl=1;</code> 用 STL 计算更精确的包围盒。</li>
+</ul>
+
+<h3>完整脚本（t18.geo，精简注释）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+
+Box(1) = {0, 0, 0, 1, 1, 1};
+MeshSize {:} = 0.1;
+MeshSize {1} = 0.02;
+
+Periodic Surface {2} = {1} Translate {1, 0, 0};   // 右面跟随左面
+Periodic Surface {6} = {5} Translate {0, 0, 1};   // 顶面跟底面
+Periodic Surface {4} = {3} Translate {0, 1, 0};   // 后面跟前面
+
+// ---- 稍复杂的几何：立方体 + 8 个球 ----
+Box(10) = {2, 0, 0, 1, 1, 1};
+x = 2-0.3; y = 0; z = 0;
+Sphere(11) = {x, y, z, 0.35};
+Sphere(12) = {x+1, y, z, 0.35};
+Sphere(13) = {x, y+1, z, 0.35};
+Sphere(14) = {x, y, z+1, 0.35};
+Sphere(15) = {x+1, y+1, z, 0.35};
+Sphere(16) = {x, y+1, z+1, 0.35};
+Sphere(17) = {x+1, y, z+1, 0.35};
+Sphere(18) = {x+1, y+1, z+1, 0.35};
+
+v() = BooleanFragments { Volume{10}; Delete; }{ Volume{11:18}; Delete; };
+
+Geometry.OCCBoundsUseStl = 1;
+
+// 删除立方体包围盒之外的部分
+eps = 1e-3;
+vin() = Volume In BoundingBox {2-eps,-eps,-eps, 2+1+eps,1+eps,1+eps};
+v() -= vin();
+Recursive Delete{ Volume{v()}; }
+
+MeshSize { PointsOf{ Volume{vin()}; }} = 0.1;
+p() = Point In BoundingBox{2-eps, -eps, -eps, 2+eps, eps, eps};
+MeshSize {p()} = 0.001;
+
+// 自动识别左右对应面并建立周期约束
+Sxmin() = Surface In BoundingBox{2-eps, -eps, -eps, 2+eps, 1+eps, 1+eps};
+For i In {0:#Sxmin()-1}
+  bb() = BoundingBox Surface { Sxmin(i) };
+  Sxmax() = Surface In BoundingBox { bb(0)-eps+1, bb(1)-eps, bb(2)-eps,
+                                     bb(3)+eps+1, bb(4)+eps, bb(5)+eps };
+  For j In {0:#Sxmax()-1}
+    bb2() = BoundingBox Surface { Sxmax(j) };
+    bb2(0) -= 1;
+    bb2(3) -= 1;
+    If(Fabs(bb2(0)-bb(0)) &lt; eps &amp;&amp; Fabs(bb2(1)-bb(1)) &lt; eps &amp;&amp;
+       Fabs(bb2(2)-bb(2)) &lt; eps &amp;&amp; Fabs(bb2(3)-bb(3)) &lt; eps &amp;&amp;
+       Fabs(bb2(4)-bb(4)) &lt; eps &amp;&amp; Fabs(bb2(5)-bb(5)) &lt; eps)
+      Periodic Surface {Sxmax(j)} = {Sxmin(i)} Translate {1,0,0};
+    EndIf
+  EndFor
+EndFor
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t18.geo</code>，第一个立方体左右/上下/前后网格镜像一致。</li>
+  <li><kbd>网格 → 3D</kbd>，检查对称面网格节点一一对应。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>相对面上的网格完全相同，便于施加周期性边界条件；第二个几何自动为左右面建立周期关系。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>周期不匹配</b>：主/从面几何不完全对应，或变换向量不准确。</li>
+  <li><b>包围盒选面不全</b>：调大 <code>eps</code> 或开启 <code>OCCBoundsUseStl</code>。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t19">
+<h2><span class="badge occ">OCC</span><span class="badge">t19</span>放样、倒角、管道与基于曲率的尺寸</h2>
+<div class="obj"><b>本节目标：</b>用 OpenCASCADE 的 <code>ThruSections</code> 由多个曲线环放样成体，<code>Fillet</code> 对所有边倒圆角，沿平滑路径（样条线）拉伸圆盘形成管道；启用基于曲率的网格尺寸。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>ThruSections</b>：<code>ThruSections(1) = {1:3};</code> 由若干（闭合）曲线环放样成体；加 <code>Ruled</code> 强制直纹面。</li>
+  <li><b>Fillet</b>：<code>Fillet{体}{边集合}{半径}</code> 对体的一组边倒圆角；边集合可用 <code>Unique(Boundary{ Surface{f()}; })</code> 去重获得。</li>
+  <li><b>Wire</b>：开放曲线环（<code>Wire(1000) = {1000};</code>），可作为拉伸路径。</li>
+  <li><b>沿路径拉伸</b>：<code>Extrude { Surface{...}; } Using Wire {路径};</code></li>
+  <li><b>曲率尺寸</b>：<code>Mesh.MeshSizeFromCurvature = 20;</code> 表示每 2π 弧度约 20 个单元。</li>
+  <li><b>显示细分</b>：<code>Geometry.NumSubEdges = 1000;</code> 提升曲线显示光滑度。</li>
+</ul>
+
+<h3>完整脚本（t19.geo，精简注释）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+
+// 放样成体：三个圆
+Circle(1) = {0,0,0, 0.5};       Curve Loop(1) = 1;
+Circle(2) = {0.1,0.05,1, 0.1};  Curve Loop(2) = 2;
+Circle(3) = {-0.1,-0.1,2, 0.3}; Curve Loop(3) = 3;
+ThruSections(1) = {1:3};
+
+// 直纹放样
+Circle(11) = {2+0,0,0, 0.5};      Curve Loop(11) = 11;
+Circle(12) = {2+0.1,0.05,1, 0.1}; Curve Loop(12) = 12;
+Circle(13) = {2-0.1,-0.1,2, 0.3}; Curve Loop(13) = 13;
+Ruled ThruSections(11) = {11:13};
+
+// 复制体1并对其所有边倒圆角
+v() = Translate{4, 0, 0} { Duplicata{ Volume{1}; } };
+f() = Boundary{ Volume{v(0)}; };
+e() = Unique(Boundary{ Surface{f()}; });
+Fillet{v(0)}{e()}{0.1}
+
+// 生成螺旋样条路径
+nturns = 1; npts = 20; r = 1; h = 1 * nturns;
+For i In {0 : npts - 1}
+  theta = i * 2*Pi*nturns/npts;
+  Point(1000 + i) = {r * Cos(theta), r * Sin(theta), i * h/npts};
+EndFor
+Spline(1000) = {1000 : 1000 + npts - 1};
+Wire(1000) = {1000};                        // 开放路径
+
+// 沿样条拉伸圆盘形成管道
+Disk(1000) = {1,0,0, 0.2};
+Rotate {{1, 0, 0}, {0, 0, 0}, Pi/2} { Surface{1000}; }
+Extrude { Surface{1000}; } Using Wire {1000}
+
+Geometry.NumSubEdges = 1000;
+Mesh.MeshSizeFromCurvature = 20;            // 每 2π 约 20 个单元
+Mesh.MeshSizeMin = 0.001;
+Mesh.MeshSizeMax = 0.3;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t19.geo</code>，看到放样体、直纹体、倒角体和螺旋管道。</li>
+  <li><kbd>网格 → 3D</kbd>，管道处因曲率而加密。</li>
+  <li>调整 <code>Mesh.MeshSizeFromCurvature</code> 观察圆截面网格密度变化。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>四个实体均正确生成；管道沿螺旋平滑延伸，截面网格随曲率加密。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>ThruSections 失败</b>：曲线环的方向/朝向需一致（可对部分环加 <code>Reverse</code>）。</li>
+  <li><b>Fillet 报错</b>：半径过大导致自交；减小半径。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t20">
+<h2><span class="badge occ">OCC</span><span class="badge">t20</span>STEP 导入与几何剖分</h2>
+<div class="obj"><b>本节目标：</b>导入 STEP 文件，读取其包围盒，用一组切割平面把体切成 N 片；可保留体切片或只保留切割面。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>导入</b>：<code>v() = ShapeFromFile("t20_data.step");</code> 直接返回最高维实体标签（比 <code>Merge</code> 更方便）。</li>
+  <li><b>单位</b>：<code>Geometry.OCCTargetUnit = "M";</code> 将导入单位换算为米（默认毫米）。</li>
+  <li><b>包围盒</b>：<code>bbox() = BoundingBox Volume{v()};</code> 返回 {xmin,ymin,zmin,xmax,ymax,zmax}。</li>
+  <li><b>剖分</b>：用 <code>BooleanFragments{体}{面集合}</code> 把体按平面切分；<code>Recursive Delete</code> 删除体外的切割面残留。</li>
+  <li><b>只保留面</b>：通过包围盒筛选切片位置处的面，再删除其余实体。</li>
+</ul>
+
+<h3>完整脚本（t20.geo，精简注释）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+
+v() = ShapeFromFile("t20_data.step");     // 载入 STEP，取回体标签
+// Geometry.OCCTargetUnit = "M";          // 如需单位换算
+
+bbox() = BoundingBox Volume{v()};
+xmin = bbox(0); ymin = bbox(1); zmin = bbox(2);
+xmax = bbox(3); ymax = bbox(4); zmax = bbox(5);
+
+DefineConstant[
+  N = {5, Min 2, Max 100, Step 1, Name "Parameters/0Number of slices"}
+  dir = {0, Choices{0="X", 1="Y", 2="Z"}, Name "Parameters/1Direction"}
+  surf = {0, Choices{0, 1}, Name "Parameters/2Keep only surfaces?"}
+];
+
+dx = (xmax - xmin); dy = (ymax - ymin); dz = (zmax - zmin);
+L = (dir == 0) ? dz : dx;
+H = (dir == 1) ? dz : dy;
+
+// 第一个切割面
+s() = {news};
+Rectangle(s(0)) = {xmin, ymin, zmin, L, H};
+If(dir == 0)
+  Rotate{ {0, 1, 0}, {xmin, ymin, zmin}, -Pi/2 } { Surface{s(0)}; }
+ElseIf(dir == 1)
+  Rotate{ {1, 0, 0}, {xmin, ymin, zmin}, Pi/2 } { Surface{s(0)}; }
+EndIf
+tx = (dir == 0) ? dx / N : 0;
+ty = (dir == 1) ? dy / N : 0;
+tz = (dir == 2) ? dz / N : 0;
+Translate{tx, ty, tz} { Surface{s(0)}; }
+
+// 其余切割面
+For i In {1:N-2}
+  s() += Translate{i * tx, i * ty, i * tz} { Duplicata{ Surface{s(0)}; } };
+EndFor
+
+// 用所有切割面切分体
+BooleanFragments{ Volume{v()}; Delete; }{ Surface{s()}; Delete; }
+
+// 删除体外的切割面残留
+Recursive Delete { Surface{:}; }
+
+If(surf)
+  eps = 1e-4;
+  s() = {};
+  For i In {1:N-1}
+    xx = (dir == 0) ? xmin : xmax;
+    yy = (dir == 1) ? ymin : ymax;
+    zz = (dir == 2) ? zmin : zmax;
+    s() += Surface In BoundingBox
+      {xmin - eps + i * tx, ymin - eps + i * ty, zmin - eps + i * tz,
+       xx + eps + i * tx, yy + eps + i * ty, zz + eps + i * tz};
+  EndFor
+  dels = Surface{:};
+  dels -= s();
+  Delete { Volume{:}; Surface{dels()}; Curve{:}; Point{:}; }
+EndIf
+
+Mesh.MeshSizeMin = 3;
+Mesh.MeshSizeMax = 3;
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>需 <code>t20_data.step</code>；打开 <code>t20.geo</code>。</li>
+  <li>在 ONELAB 中设置切片数 N、方向 dir、是否只留面 surf，重解析后几何随之变化。</li>
+  <li><kbd>网格 → 3D</kbd> 对各切片网格化。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>模型被切成 N 片（体或面），切片边界干净、无多余伸出面。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>找不到 STEP 文件</b>：从源码 tutorials 目录拷贝 <code>t20_data.step</code>。</li>
+  <li><b>单位不对</b>：设置 <code>Geometry.OCCTargetUnit</code>。</li>
+  <li><b>切片错位</b>：检查 dir 与 L/H 方向选择。</li>
+</ul>
+</section>
+
+<section class="lesson" id="t21">
+<h2><span class="badge occ">OCC</span><span class="badge">t21</span>网格分区</h2>
+<div class="obj"><b>本节目标：</b>把已有二维网格划分为 N 个分区（Metis 或 SimplePartition），可保留分区拓扑（BRep）、生成 ghost 单元、新物理组，并按分区写出多个文件。</div>
+
+<h3>关键概念</h3>
+<ul>
+  <li><b>分区实体</b>：分区用新的“离散实体”表示，同时记录分区索引与父实体。</li>
+  <li><b>PartitionMesh N</b>：用 Metis 划 N 个分区；相关选项 <code>Mesh.MetisAlgorithm</code>（1 递归 / 2 K-way）、<code>Mesh.MetisObjective</code>（1 最小边割 / 2 最小通信量）等。</li>
+  <li><b>SimplePartition 插件</b>：棋盘式切分，<code>Plugin(SimplePartition).NumSlicesX/Y/Z</code> 设切片数。</li>
+  <li><b>开关</b>：<code>Mesh.PartitionCreateTopology</code>（BRep 拓扑）、<code>Mesh.PartitionCreateGhostCells</code>（ghost 单元）、<code>Mesh.PartitionCreatePhysicals</code>（新物理组）、<code>Mesh.PartitionSplitMeshFiles</code>（每分区一文件）。</li>
+</ul>
+
+<h3>完整脚本（t21.geo，精简注释）</h3>
+<pre><code>SetFactory("OpenCASCADE");
+Rectangle(1) = {0, 0, 0, 1, 1};
+Rectangle(2) = {1, 0, 0, 1, 1};
+BooleanFragments{ Surface{1}; Delete; }{ Surface{2}; Delete; }
+MeshSize {:} = 0.05;
+
+Physical Surface("Left", 100) = 1;
+Physical Surface("Right", 200) = 2;
+Mesh 2;                                   // 先网格化
+
+DefineConstant[
+  partitioner = {0, Choices{0="Metis", 1="SimplePartition"},
+    Name "Parameters/0Mesh partitioner"}
+  N = {3, Min 1, Max 256, Step 1, Name "Parameters/1Number of partitions"}
+  topology = {1, Choices{0, 1}, Name "Parameters/2Create partition topology (BRep)?"}
+  ghosts = {0, Choices{0, 1}, Name "Parameters/3Create ghost cells?"}
+  physicals = {0, Choices{0, 1}, Name "Parameters/3Create new physical groups?"}
+  write = {1, Choices {0, 1}, Name "Parameters/3Write file to disk?"}
+  split = {0, Choices {0, 1}, Name "Parameters/4Write one file per partition?"}
+];
+
+Mesh.PartitionCreateTopology = topology;
+Mesh.PartitionCreateGhostCells = ghosts;
+Mesh.PartitionCreatePhysicals = physicals;
+Mesh.PartitionOldStyleMsh2 = 0;
+Mesh.PartitionSplitMeshFiles = split;
+
+If (partitioner == 0)
+  PartitionMesh N;                        // Metis
+Else
+  Plugin(SimplePartition).NumSlicesX = N;
+  Plugin(SimplePartition).NumSlicesY = 1;
+  Plugin(SimplePartition).NumSlicesZ = 1;
+  Plugin(SimplePartition).Run;
+EndIf
+
+If(write)
+  Save "t21.msh";
+EndIf
+</code></pre>
+
+<h3>界面操作步骤</h3>
+<ol>
+  <li>打开 <code>t21.geo</code>，先生成二维网格。</li>
+  <li>在 ONELAB 中设置分区数、选择分区器，重新解析后网格被染色划分为多区。</li>
+  <li>勾选“每分区一文件”后保存，会得到多个 .msh。</li>
+</ol>
+
+<h3>预期结果</h3>
+<p>两个相邻方块被划为 N 个连通分区；开启拓扑后分区边界显式；可写出单文件或多文件。</p>
+
+<h3>常见问题</h3>
+<ul>
+  <li><b>分区数不足</b>：几何连通区域少于 N，Metis 无法产生更多有意义的连通块。</li>
+  <li><b>MSH2 兼容</b>：需要旧格式时设 <code>Mesh.PartitionOldStyleMsh2=1</code>。</li>
+</ul>
+</section>
+
+<section class="lesson" id="x">
+<h2>附录：扩展教程 x1–x7（Gmsh API）</h2>
+<div class="obj"><b>说明：</b>x1–x7 基于官方脚本 API（Python/C++/Julia），不是 <code>.geo</code> 语言，重点是从代码中读取几何/网格数据。以下为各课主题、关键 API 与用途速览，完整示例见源码 <code>tutorials/python/x*.py</code>。</div>
+
+<h3>x1 几何与网格数据</h3>
+<p>演示用 API 访问基本几何与网格：按 (维度, 标签) 获取实体（CAD 的 geo/occ 实体或离散实体），读取节点坐标、单元连接、实体边界关系。适合把 Gmsh 当作库嵌入自己的程序。</p>
+<pre><code># 关键调用（Python API，示意）
+gmsh.initialize()
+gmsh.model.add("x1")
+gmsh.model.occ.addBox(...)         # 建模
+gmsh.model.occ.synchronize()
+gmsh.model.mesh.generate(2)        # 网格化
+nodes = gmsh.model.mesh.getNodes()
+types, tags, conn = gmsh.model.mesh.getElements(dim=2)
+gmsh.finalize()</code></pre>
+
+<h3>x2 网格导入、离散实体、混合模型、地形网格</h3>
+<p>导入已有网格/STL 作为离散实体，与 CAD 几何混合建模；对离散地表重新参数化后与地下 CAD 体组合，实现“地形 + 地下结构”网格。核心：<code>ClassifySurfaces</code>、<code>CreateGeometry</code>、离散实体与 CAD 实体共存。</p>
+
+<h3>x3 后处理数据导入（基于列表）</h3>
+<p>用 <code>gmsh.view.add</code> 创建列表型视图，向其中逐点/逐单元写入标量、矢量、张量数据，或从文件读入。无需绑定网格，适合孤立数据场。</p>
+<pre><code>t1 = gmsh.view.add("A list-based view")
+gmsh.view.addListData(t1, "NodeData", nodeTags, data)
+gmsh.view.addListData(t1, "ElementData", elemTags, data)</code></pre>
+
+<h3>x4 后处理数据导入（基于模型）</h3>
+<p>创建与某网格模型绑定的“基于模型”的视图，数据按实体维度/标签关联，随网格一起保存与恢复，适合把结果场嵌入 MSH 文件。</p>
+
+<h3>x5 附加几何数据：参数化、法向、曲率</h3>
+<p>读取曲面上任意 (u,v) 的参数化坐标、法向、主曲率等，用于几何分析、投影、边界层计算或数据映射。</p>
+
+<h3>x6 附加网格数据：积分点、雅可比、基函数</h3>
+<p>获取有限元单元在积分点处的 Jacobian、基函数及其梯度，用于自行实现有限元装配。</p>
+
+<h3>x7 附加网格数据：内部边与面</h3>
+<p>读取单元之间的内部边/面（用于 DG、通量计算、可视化内部结构等）。</p>
+
+<div class="note">扩展教程需以脚本方式运行，例如：<code>python x1.py</code>（需安装 gmsh Python 包）；或参考对应 <code>tutorials/c++</code>、<code>tutorials/julia</code> 版本。</div>
+</section>
+
+<section class="lesson" id="cheat">
+<h2>命令速查（t1–t21 常用）</h2>
+<table>
+<thead><tr><th>类别</th><th>语法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>点/线/面/体</td><td><code>Point(1)={x,y,z,lc}; Line(1)={1,2}; Curve Loop(1)={...}; Plane Surface(1)={1}; Volume(1)={循环};</code></td><td>基本实体定义，标签按维度唯一</td></tr>
+<tr><td>物理组</td><td><code>Physical Surface("name",tag)={...};</code></td><td>导出时按物理组筛选</td></tr>
+<tr><td>包含文件</td><td><code>Include "t1.geo";</code></td><td>复用已有脚本</td></tr>
+<tr><td>变换</td><td><code>Translate{dx,dy,dz}{...}; Rotate{{轴},{点},角}{...}; Duplicata{...}</code></td><td>原地变换或复制</td></tr>
+<tr><td>拉伸</td><td><code>Extrude{dx,dy,dz}{Surface{...}; Layers{...}; Recombine;}</code></td><td>几何+网格拉伸</td></tr>
+<tr><td>布尔(内置)</td><td>通过环/壳定义带孔面与体；<code>Delete{...}</code></td><td>内置内核不直接支持 CSG</td></tr>
+<tr><td>切换内核</td><td><code>SetFactory("OpenCASCADE");</code></td><td>启用 OCC</td></tr>
+<tr><td>OCC 基本体</td><td><code>Box/Rectangle/Sphere/Disk/Circle</code></td><td>需 OCC 内核</td></tr>
+<tr><td>布尔(OCC)</td><td><code>BooleanDifference/Fragments/Union/Intersection</code></td><td>自动带 <code>Delete</code></td></tr>
+<tr><td>放样/倒角</td><td><code>ThruSections/Ruled ThruSections/Fillet</code></td><td>OCC 实体建模</td></tr>
+<tr><td>沿路径拉伸</td><td><code>Extrude{Surface{..};} Using Wire{..}</code></td><td>管道等</td></tr>
+<tr><td>超限</td><td><code>Transfinite Curve/Surface; Recombine</code></td><td>结构化网格</td></tr>
+<tr><td>尺寸场</td><td><code>Field[i]=Distance/Threshold/MathEval/Box/Min; Background Field=i;</code></td><td>高级尺寸控制</td></tr>
+<tr><td>背景网格</td><td><code>Merge "*.pos"; Background Mesh View[0];</code></td><td>以视图定尺寸</td></tr>
+<tr><td>周期</td><td><code>Periodic Surface{从}={主} Translate{..};</code></td><td>周期网格</td></tr>
+<tr><td>嵌入</td><td><code>Point/Curve/Surface In Surface/Volume</code></td><td>共形约束</td></tr>
+<tr><td>同调</td><td><code>Homology/Cohomology {{域},{子域}};</code></td><td>切割链</td></tr>
+<tr><td>分区</td><td><code>PartitionMesh N; Plugin(SimplePartition).Run;</code></td><td>网格分区</td></tr>
+<tr><td>尺寸选项</td><td><code>Mesh.MeshSizeMin/Max/Factor/FromCurvature</code></td><td>全局尺寸</td></tr>
+<tr><td>算法</td><td><code>Mesh.Algorithm=1..10; Mesh.RecombinationAlgorithm; Mesh.SubdivisionAlgorithm</code></td><td>网格算法选择</td></tr>
+<tr><td>保存</td><td><code>Mesh 2; Save "out.msh";</code></td><td>脚本内直接网格化并保存</td></tr>
+</tbody>
+</table>
+<div class="tip">命令行常用参数：<code>-2/-3</code> 生成二维/三维网格；<code>-clscale 因子</code> 全局缩放尺寸；<code>-setnumber 名 值</code> 固定参数；<code>-format msh2</code> 指定输出格式；<code>-reparam 角度</code> 重参数化 STL。</div>
+</section>
+
+<!--APPEND-->
+
+<footer>Gmsh 案例教程（中文版）· 依据 Gmsh 5.0.0-git 官方教程整理 · 命令与选项以官方文档为准</footer>
+</main>
+</div>
+</body>
+</html>
